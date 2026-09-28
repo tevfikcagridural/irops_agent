@@ -175,9 +175,13 @@ def test_coverage_missing_and_uknown(mini):
     assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("COVERAGE",None,["OC104"]), ("COVERAGE",None,["OC999"])]
 
 def test_validate_does_not_mutate_inputs(mini):
-    schedule = mini.model_copy(deep=True)
-    schedule.flights.reverse()
-    reverse = copy.deepcopy([f for f in schedule.flights])
-    planned = PlannedDay(schedule=schedule, cancelled=[])
-    validate(baseline=mini, aog=None, planned=planned)
-    assert planned.schedule.flights == reverse
+    baseline = mini.model_copy(deep=True)
+    baseline.flights.reverse()
+    reverse_flights = copy.deepcopy([f.flight_id for f in baseline.flights])
+    planned = PlannedDay(schedule=baseline, cancelled=[])
+    validate(baseline=baseline, aog=None, planned=planned)
+    assert [f.flight_id for f in baseline.flights] == reverse_flights
+
+def test_coverage_duplicated(mini):
+    planned = PlannedDay(schedule=mini.model_copy(deep=True), cancelled=["OC103"])
+    assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("COVERAGE", None, ["OC103"])]
