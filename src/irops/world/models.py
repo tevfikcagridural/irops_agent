@@ -50,7 +50,19 @@ class Schedule(BaseModel):
 			flight_dest = flight.dest
 			airports = [ad.code for ad in self.airports]
 			if flight_origin not in airports:
-				raise ValueError(f"airport with code f{flight_origin} is not applicable")
+				raise ValueError(f"airport with code {flight_origin} is not applicable")
 			if flight_dest not in airports:
-				raise ValueError(f"airport with code f{flight_dest} is not applicable")
+				raise ValueError(f"airport with code {flight_dest} is not applicable")
+		return self
+
+class AOG(BaseModel):
+	tail_id: str
+	airport: str
+	start: int
+	return_time: int
+
+	@model_validator(mode='after')
+	def check_return_time_smaller_start(self):
+		if self.return_time <= self.start:
+			raise ValueError(f"Return time must be after start")
 		return self
