@@ -27,7 +27,7 @@ def test_off_grid_departure_is_refused(mini):
 def test_schedule_rejects_unknown_tail(mini):
     payload = mini.model_dump()
     flight = payload["flights"][0]
-    flight["tail_id"] = 'SIM999'
+    flight["tail_id"] = 'TC-SIM999'
     with pytest.raises(ValidationError):
         Schedule.model_validate(payload)
 

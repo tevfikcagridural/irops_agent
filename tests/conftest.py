@@ -14,4 +14,4 @@ def mini(mini_json):
 
 @pytest.fixture
 def aog():
-    return AOG(tail_id="SIM02", airport="ESB", start=610, return_time=720)
+    return AOG(tail_id="TC-SIM02", airport="ESB", start=610, return_time=720)

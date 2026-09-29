@@ -14,7 +14,7 @@ def test_block_time_refuses_hub_to_hub(mini):
     flight = Flight(
         flight_id="OC107",
         pair_id="P4",
-        tail_id="SIM02",
+        tail_id="TC-SIM02",
         origin="SAW",
         dest="SAW",
         std= 0,
@@ -28,7 +28,7 @@ def test_block_time_refuses_spoke_to_spoke(mini):
     flight = Flight(
         flight_id="OC108",
         pair_id="P4",
-        tail_id="SIM02",
+        tail_id="TC-SIM02",
         origin="ESB",
         dest="ADB",
         std= 0,
@@ -46,27 +46,27 @@ def test_block_time_refuses_spoke_to_spoke(mini):
 
 def test_rotation_sim01(mini):
     expectation = ["OC101", "OC102", "OC103", "OC104"]
-    flight_ids = [flight.flight_id for flight in rotation(mini, "SIM01")]
+    flight_ids = [flight.flight_id for flight in rotation(mini, "TC-SIM01")]
     assert flight_ids == expectation
 
 def test_rotation_sorts(mini):
 
-    initial_rotated = [flight.flight_id for flight in rotation(mini, "SIM01")]
+    initial_rotated = [flight.flight_id for flight in rotation(mini, "TC-SIM01")]
 
     payload = mini.model_copy(deep=True)
     payload.flights.sort(key= lambda flight: flight.std, reverse=True)
-    reverse_back_rotated = [flight.flight_id for flight in rotation(payload, "SIM01")]
+    reverse_back_rotated = [flight.flight_id for flight in rotation(payload, "TC-SIM01")]
     assert  reverse_back_rotated == initial_rotated
 
 def test_rotation_unknown_tail(mini):
     with pytest.raises(ValueError):
-        rotation(mini, 'SIM99')
+        rotation(mini, 'TC-SIM99')
 
 @pytest.mark.parametrize(
         "tail_id, expectation",
         [
             (
-                "SIM01",
+                "TC-SIM01",
                 [
                     GroundWindow(airport="SAW", start=0, end=480),
                     GroundWindow(airport="ESB", start=550, end=585),
@@ -76,7 +76,7 @@ def test_rotation_unknown_tail(mini):
                 ],
             ),
                         (
-                "SIM02",
+                "TC-SIM02",
                 [
                     GroundWindow(airport="SAW", start=0, end=540),
                     GroundWindow(airport="ESB", start=610, end=645),
@@ -91,23 +91,23 @@ def test_ground_windows(mini, tail_id, expectation):
 @pytest.mark.parametrize(
         "tail_id, expectation",
         [
-            ("SIM03", [GroundWindow(airport="SAW", start=0, end=None)])
+            ("TC-SIM03", [GroundWindow(airport="SAW", start=0, end=None)])
         ]
 )
 def test_ground_windows_no_flights(mini, tail_id, expectation):
     payload = mini.model_copy(deep=True)
-    payload.tails.append(Tail(tail_id="SIM03"))
+    payload.tails.append(Tail(tail_id="TC-SIM03"))
     assert ground_windows(payload, tail_id) == expectation
 
 @pytest.mark.parametrize(
         "tail_id, t, expectation",
         [
-            ("SIM01", 420, "SAW"),
-            ("SIM01", 480, None),
-            ("SIM01", 550, "ESB"),
-            ("SIM01", 660, "SAW"),
-            ("SIM01", 750, None),
-            ("SIM01", 1200, "SAW")
+            ("TC-SIM01", 420, "SAW"),
+            ("TC-SIM01", 480, None),
+            ("TC-SIM01", 550, "ESB"),
+            ("TC-SIM01", 660, "SAW"),
+            ("TC-SIM01", 750, None),
+            ("TC-SIM01", 1200, "SAW")
         ]
 )
 def test_on_ground_at(mini, tail_id, t, expectation):
@@ -118,7 +118,7 @@ def test_on_ground_at(mini, tail_id, t, expectation):
         "tail_id, expectation",
         [
             (
-                "SIM02",
+                "TC-SIM02",
                 [
                     GroundWindow(airport="SAW", start=0, end=540),
                     GroundWindow(airport="ESB", start=610, end=None),

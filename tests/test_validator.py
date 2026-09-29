@@ -14,7 +14,7 @@ def test_continuity_broken(mini):
     schedule = mini.model_copy(deep=True)
     schedule.flights = [flight for flight in schedule.flights if flight.flight_id != "OC103"]
     planned = PlannedDay(schedule=schedule, cancelled=["OC103"])
-    assert keys(validate(mini, None, planned)) == [("CONTINUITY", "SIM01", ["OC102", "OC104"])]
+    assert keys(validate(mini, None, planned)) == [("CONTINUITY", "TC-SIM01", ["OC102", "OC104"])]
 
 def test_turn_too_short(mini):
     schedule = mini.model_copy(deep=True)
@@ -22,7 +22,7 @@ def test_turn_too_short(mini):
         if flight.flight_id == "OC101":
             flight.std, flight.sta = 485, 555
     planned = PlannedDay(schedule=schedule, cancelled=[])
-    assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("TURN", "SIM01", ["OC101", "OC102"])]
+    assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("TURN", "TC-SIM01", ["OC101", "OC102"])]
 
 def test_turn_propagated_delay_ok(mini):
     schedule = mini.model_copy(deep=True)
@@ -36,7 +36,7 @@ def test_turn_propagated_delay_ok(mini):
 
 def test_aog_departure_in_window(mini, aog):
     planned = PlannedDay(schedule=mini.model_copy(deep=True), cancelled=[])
-    assert keys(validate(baseline=mini, aog=aog, planned=planned)) == [("AOG", "SIM02", ["OC106"])]
+    assert keys(validate(baseline=mini, aog=aog, planned=planned)) == [("AOG", "TC-SIM02", ["OC106"])]
 
 def test_aog_depart_at_return_time_ok(mini, aog):
     schedule = mini.model_copy(deep=True)
@@ -69,7 +69,7 @@ def test_frozen_flight_changed(mini, aog):
         else:
             continue
     planned = PlannedDay(schedule=schedule, cancelled=[])
-    assert keys(validate(baseline=mini, aog=aog, planned=planned)) == [("FROZEN", "SIM02", ["OC105"])]
+    assert keys(validate(baseline=mini, aog=aog, planned=planned)) == [("FROZEN", "TC-SIM02", ["OC105"])]
 
 def test_frozen_flight_later_flights_editable(mini, aog):
     schedule = mini.model_copy(deep=True)
@@ -91,7 +91,7 @@ def test_early_departure(mini):
         if flight.flight_id == "OC103":
             flight.std, flight.sta = 715, 785
     planned = PlannedDay(schedule=schedule, cancelled=[])
-    assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("EARLY", "SIM01", ["OC103"])]
+    assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("EARLY", "TC-SIM01", ["OC103"])]
 
 def test_small_delay_ok(mini):
     schedule = mini.model_copy(deep=True)
@@ -109,7 +109,7 @@ def test_delay_cap_exceeeded(mini):
         else:
             continue
     planned = PlannedDay(schedule=schedule, cancelled=[])
-    assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("DELAY_CAP", "SIM02", ["OC106"])]
+    assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("DELAY_CAP", "TC-SIM02", ["OC106"])]
 
 def test_delay_cap_exact_ok(mini):
     schedule = mini.model_copy(deep=True)
@@ -129,7 +129,7 @@ def test_consistency_wrong_sta(mini):
         else:
             continue
     planned = PlannedDay(schedule=schedule, cancelled=[])
-    assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("CONSISTENCY", "SIM02", ["OC106"])]
+    assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("CONSISTENCY", "TC-SIM02", ["OC106"])]
 
 def test_consistency_delayed_ok(mini):
     schedule = mini.model_copy(deep=True)
@@ -143,7 +143,7 @@ def test_consistency_delayed_ok(mini):
 
 def test_unknown_flight_no_crash(mini):
     schedule = mini.model_copy(deep=True)
-    schedule.flights = schedule.flights + [Flight(flight_id="OC999", pair_id="P9", tail_id="SIM02", origin="SAW", dest="ESB", std=1000, sta=1070)]
+    schedule.flights = schedule.flights + [Flight(flight_id="OC999", pair_id="P9", tail_id="TC-SIM02", origin="SAW", dest="ESB", std=1000, sta=1070)]
     planned = PlannedDay(schedule=schedule, cancelled=[])
     assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("COVERAGE", None, ["OC999"])]
 
@@ -154,7 +154,7 @@ def test_mixed_violations_sorted_no_crash(mini):
             flight.sta = 720
     schedule.flights = [f for f in schedule.flights if f.flight_id != "OC104"]
     planned = PlannedDay(schedule=schedule, cancelled=[])
-    assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("COVERAGE", None, ["OC104"]), ("CONSISTENCY", "SIM02", ["OC106"])]
+    assert keys(validate(baseline=mini, aog=None, planned=planned)) == [("COVERAGE", None, ["OC104"]), ("CONSISTENCY", "TC-SIM02", ["OC106"])]
 
 def test_first_round_trip_cancel_ok(mini):
     schedule = mini.model_copy(deep=True)
@@ -166,7 +166,7 @@ def test_frozen_flight_cancelled(mini, aog):
     schedule = mini.model_copy(deep=True)
     schedule.flights = [f for f in schedule.flights if f.flight_id not in ["OC101","OC102"]]
     planned = PlannedDay(schedule=schedule, cancelled=["OC101", "OC102"])
-    assert keys(validate(baseline=mini, aog=aog, planned=planned)) == [("AOG","SIM02",["OC106"]), ("FROZEN","SIM01",["OC101"]), ("FROZEN","SIM01",["OC102"])]
+    assert keys(validate(baseline=mini, aog=aog, planned=planned)) == [("AOG","TC-SIM02",["OC106"]), ("FROZEN","TC-SIM01",["OC101"]), ("FROZEN","TC-SIM01",["OC102"])]
 
 def test_coverage_missing_and_uknown(mini):
     schedule = mini.model_copy(deep=True)

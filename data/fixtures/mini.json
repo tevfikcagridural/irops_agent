@@ -6,15 +6,15 @@
         {"code": "ESB", "role": "spoke", "block_time": 70, "mtt": 35}
     ],
     "tails": [
-        {"tail_id": "SIM01", "ac_type":"A320", "seats":180, "base":"SAW"},
-        {"tail_id": "SIM02", "ac_type":"A320", "seats":180, "base":"SAW"}
+        {"tail_id": "TC-SIM01", "ac_type":"A320", "seats":180, "base":"SAW"},
+        {"tail_id": "TC-SIM02", "ac_type":"A320", "seats":180, "base":"SAW"}
     ],
     "flights": [
-        {"flight_id": "OC101", "pair_id": "P1", "tail_id": "SIM01", "origin": "SAW", "dest": "ESB", "std": 480, "sta":550},
-        {"flight_id": "OC102", "pair_id": "P1", "tail_id": "SIM01", "origin": "ESB", "dest": "SAW", "std": 585, "sta":655},
-        {"flight_id": "OC103", "pair_id": "P2", "tail_id": "SIM01", "origin": "SAW", "dest": "ESB", "std": 720, "sta":790},
-        {"flight_id": "OC104", "pair_id": "P2", "tail_id": "SIM01", "origin": "ESB", "dest": "SAW", "std": 825, "sta":895},
-        {"flight_id": "OC105", "pair_id": "P3", "tail_id": "SIM02", "origin": "SAW", "dest": "ESB", "std": 540, "sta":610},
-        {"flight_id": "OC106", "pair_id": "P3", "tail_id": "SIM02", "origin": "ESB", "dest": "SAW", "std": 645, "sta":715}
+        {"flight_id": "OC101", "pair_id": "P1", "tail_id": "TC-SIM01", "origin": "SAW", "dest": "ESB", "std": 480, "sta":550},
+        {"flight_id": "OC102", "pair_id": "P1", "tail_id": "TC-SIM01", "origin": "ESB", "dest": "SAW", "std": 585, "sta":655},
+        {"flight_id": "OC103", "pair_id": "P2", "tail_id": "TC-SIM01", "origin": "SAW", "dest": "ESB", "std": 720, "sta":790},
+        {"flight_id": "OC104", "pair_id": "P2", "tail_id": "TC-SIM01", "origin": "ESB", "dest": "SAW", "std": 825, "sta":895},
+        {"flight_id": "OC105", "pair_id": "P3", "tail_id": "TC-SIM02", "origin": "SAW", "dest": "ESB", "std": 540, "sta":610},
+        {"flight_id": "OC106", "pair_id": "P3", "tail_id": "TC-SIM02", "origin": "ESB", "dest": "SAW", "std": 645, "sta":715}
     ]
 }
