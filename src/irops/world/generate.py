@@ -1,27 +1,31 @@
 from pydantic import BaseModel
 from irops.world.models import Airport, Tail, Schedule, Flight
 import random
+import json
+from pathlib import Path
+
+AIRPORTS = [
+    Airport(code="SAW", role="hub", block_time=None, mtt=45),
+    Airport(code="ESB", role="spoke", block_time=70, mtt=35),
+    Airport(code="ADB", role="spoke", block_time=75, mtt=35),
+    Airport(code="AYT", role="spoke", block_time=80, mtt=35),
+    Airport(code="BJV", role="spoke", block_time=75, mtt=35),
+    Airport(code="GZT", role="spoke", block_time=105, mtt=35),
+    Airport(code="TZX", role="spoke", block_time=110, mtt=35),
+    Airport(code="DIY", role="spoke", block_time=115, mtt=35)
+]
+
+tail_ids = [f"TC-SIM{i:02d}" for i in range(1, 13)]
+TAILS = [Tail(tail_id=id) for id in tail_ids]
 
 def generate_schedule(seed: int) -> Schedule:
     rng = random.Random(seed)
 
-    AIRPORTS = [
-        Airport(code="SAW", role="hub", block_time=None, mtt=45),
-        Airport(code="ESB", role="spoke", block_time=70, mtt=35),
-        Airport(code="ADB", role="spoke", block_time=75, mtt=35),
-        Airport(code="AYT", role="spoke", block_time=80, mtt=35),
-        Airport(code="BJV", role="spoke", block_time=75, mtt=35),
-        Airport(code="GZT", role="spoke", block_time=105, mtt=35),
-        Airport(code="TZX", role="spoke", block_time=110, mtt=35),
-        Airport(code="DIY", role="spoke", block_time=115, mtt=35)
-    ]
-    tail_ids = [f"TC-SIM{i:02d}" for i in range(1, 13)]
-    TAILS = [Tail(tail_id=id) for id in tail_ids]
     spokes  = [a for a in AIRPORTS if a.role == "spoke"]
-    block = {a.code: a.block_time for a in AIRPORTS}
+    block = {a.code: a.block_time for a in AIRPORTS if a.code != "SAW"}
 
     n_three = rng.randint(4,8)
-    three_set = rng.sample(tail_ids, n_three)
+    three_set = set(rng.sample(tail_ids, n_three))
 
     legs = []
     for tail_id in tail_ids:
@@ -38,7 +42,7 @@ def generate_schedule(seed: int) -> Schedule:
             origin = "SAW"
             dest = s.code
             std = t
-            sta = t + s.block_time
+            sta = t + block[s.code]
             legs.append(
                 {
                     "tail_id":tail_id,
@@ -56,7 +60,7 @@ def generate_schedule(seed: int) -> Schedule:
             origin = s.code
             dest = "SAW"
             std = t
-            sta = t + s.block_time
+            sta = t + block[s.code]
             legs.append(
                 {
                     "tail_id":tail_id,
@@ -77,7 +81,7 @@ def generate_schedule(seed: int) -> Schedule:
     flights = []
     i = 0
     for n, leg in enumerate(legs, 101):
-        if pair_ids.get(leg["trip_key"], None):
+        if leg["trip_key"] in pair_ids:
             # Consecutive flight
             pair_id = pair_ids[leg["trip_key"]]
         else:
@@ -106,3 +110,13 @@ def generate_schedule(seed: int) -> Schedule:
         tails=TAILS,
         flights=flights
     )
+
+def write_json(model, path):
+    with open(path, 'w') as f:
+        f.write(json.dumps(model.model_dump(), sort_keys=True, indent=2) + "\n")
+
+def main():
+    for seed in range(1,6):
+        write_json(generate_schedule(seed), Path(f"data/scenarios/sched-{seed:02d}.json"))
+
+if __name__ == "__main__": main()

@@ -1,1 +1,652 @@
-{"schedule_id": "sched-04", "seed": 4, "airports": [{"code": "SAW", "role": "hub", "block_time": null, "mtt": 45}, {"code": "ESB", "role": "spoke", "block_time": 70, "mtt": 35}, {"code": "ADB", "role": "spoke", "block_time": 75, "mtt": 35}, {"code": "AYT", "role": "spoke", "block_time": 80, "mtt": 35}, {"code": "BJV", "role": "spoke", "block_time": 75, "mtt": 35}, {"code": "GZT", "role": "spoke", "block_time": 105, "mtt": 35}, {"code": "TZX", "role": "spoke", "block_time": 110, "mtt": 35}, {"code": "DIY", "role": "spoke", "block_time": 115, "mtt": 35}], "tails": [{"tail_id": "TC-SIM01", "ac_type": "A320", "seats": 180, "base": "SAW"}, {"tail_id": "TC-SIM02", "ac_type": "A320", "seats": 180, "base": "SAW"}, {"tail_id": "TC-SIM03", "ac_type": "A320", "seats": 180, "base": "SAW"}, {"tail_id": "TC-SIM04", "ac_type": "A320", "seats": 180, "base": "SAW"}, {"tail_id": "TC-SIM05", "ac_type": "A320", "seats": 180, "base": "SAW"}, {"tail_id": "TC-SIM06", "ac_type": "A320", "seats": 180, "base": "SAW"}, {"tail_id": "TC-SIM07", "ac_type": "A320", "seats": 180, "base": "SAW"}, {"tail_id": "TC-SIM08", "ac_type": "A320", "seats": 180, "base": "SAW"}, {"tail_id": "TC-SIM09", "ac_type": "A320", "seats": 180, "base": "SAW"}, {"tail_id": "TC-SIM10", "ac_type": "A320", "seats": 180, "base": "SAW"}, {"tail_id": "TC-SIM11", "ac_type": "A320", "seats": 180, "base": "SAW"}, {"tail_id": "TC-SIM12", "ac_type": "A320", "seats": 180, "base": "SAW"}], "flights": [{"flight_id": "OC101", "pair_id": "P1", "tail_id": "TC-SIM01", "origin": "SAW", "dest": "ESB", "std": 870, "sta": 940}, {"flight_id": "OC102", "pair_id": "P1", "tail_id": "TC-SIM01", "origin": "ESB", "dest": "SAW", "std": 975, "sta": 1045}, {"flight_id": "OC103", "pair_id": "P2", "tail_id": "TC-SIM01", "origin": "SAW", "dest": "ESB", "std": 1090, "sta": 1160}, {"flight_id": "OC104", "pair_id": "P2", "tail_id": "TC-SIM01", "origin": "ESB", "dest": "SAW", "std": 1195, "sta": 1265}, {"flight_id": "OC105", "pair_id": "P3", "tail_id": "TC-SIM02", "origin": "SAW", "dest": "GZT", "std": 525, "sta": 630}, {"flight_id": "OC106", "pair_id": "P3", "tail_id": "TC-SIM02", "origin": "GZT", "dest": "SAW", "std": 665, "sta": 770}, {"flight_id": "OC107", "pair_id": "P4", "tail_id": "TC-SIM02", "origin": "SAW", "dest": "AYT", "std": 820, "sta": 900}, {"flight_id": "OC108", "pair_id": "P4", "tail_id": "TC-SIM02", "origin": "AYT", "dest": "SAW", "std": 935, "sta": 1015}, {"flight_id": "OC109", "pair_id": "P5", "tail_id": "TC-SIM02", "origin": "SAW", "dest": "DIY", "std": 1095, "sta": 1210}, {"flight_id": "OC110", "pair_id": "P5", "tail_id": "TC-SIM02", "origin": "DIY", "dest": "SAW", "std": 1245, "sta": 1360}, {"flight_id": "OC111", "pair_id": "P6", "tail_id": "TC-SIM03", "origin": "SAW", "dest": "GZT", "std": 525, "sta": 630}, {"flight_id": "OC112", "pair_id": "P6", "tail_id": "TC-SIM03", "origin": "GZT", "dest": "SAW", "std": 665, "sta": 770}, {"flight_id": "OC113", "pair_id": "P7", "tail_id": "TC-SIM03", "origin": "SAW", "dest": "AYT", "std": 840, "sta": 920}, {"flight_id": "OC114", "pair_id": "P7", "tail_id": "TC-SIM03", "origin": "AYT", "dest": "SAW", "std": 955, "sta": 1035}, {"flight_id": "OC115", "pair_id": "P8", "tail_id": "TC-SIM03", "origin": "SAW", "dest": "AYT", "std": 1095, "sta": 1175}, {"flight_id": "OC116", "pair_id": "P8", "tail_id": "TC-SIM03", "origin": "AYT", "dest": "SAW", "std": 1210, "sta": 1290}, {"flight_id": "OC117", "pair_id": "P9", "tail_id": "TC-SIM04", "origin": "SAW", "dest": "ADB", "std": 705, "sta": 780}, {"flight_id": "OC118", "pair_id": "P9", "tail_id": "TC-SIM04", "origin": "ADB", "dest": "SAW", "std": 815, "sta": 890}, {"flight_id": "OC119", "pair_id": "P10", "tail_id": "TC-SIM04", "origin": "SAW", "dest": "ESB", "std": 975, "sta": 1045}, {"flight_id": "OC120", "pair_id": "P10", "tail_id": "TC-SIM04", "origin": "ESB", "dest": "SAW", "std": 1080, "sta": 1150}, {"flight_id": "OC121", "pair_id": "P11", "tail_id": "TC-SIM05", "origin": "SAW", "dest": "ADB", "std": 415, "sta": 490}, {"flight_id": "OC122", "pair_id": "P11", "tail_id": "TC-SIM05", "origin": "ADB", "dest": "SAW", "std": 525, "sta": 600}, {"flight_id": "OC123", "pair_id": "P12", "tail_id": "TC-SIM05", "origin": "SAW", "dest": "ADB", "std": 690, "sta": 765}, {"flight_id": "OC124", "pair_id": "P12", "tail_id": "TC-SIM05", "origin": "ADB", "dest": "SAW", "std": 800, "sta": 875}, {"flight_id": "OC125", "pair_id": "P13", "tail_id": "TC-SIM05", "origin": "SAW", "dest": "AYT", "std": 975, "sta": 1055}, {"flight_id": "OC126", "pair_id": "P13", "tail_id": "TC-SIM05", "origin": "AYT", "dest": "SAW", "std": 1090, "sta": 1170}, {"flight_id": "OC127", "pair_id": "P14", "tail_id": "TC-SIM06", "origin": "SAW", "dest": "DIY", "std": 785, "sta": 900}, {"flight_id": "OC128", "pair_id": "P14", "tail_id": "TC-SIM06", "origin": "DIY", "dest": "SAW", "std": 935, "sta": 1050}, {"flight_id": "OC129", "pair_id": "P15", "tail_id": "TC-SIM06", "origin": "SAW", "dest": "GZT", "std": 1145, "sta": 1250}, {"flight_id": "OC130", "pair_id": "P15", "tail_id": "TC-SIM06", "origin": "GZT", "dest": "SAW", "std": 1285, "sta": 1390}, {"flight_id": "OC131", "pair_id": "P16", "tail_id": "TC-SIM07", "origin": "SAW", "dest": "BJV", "std": 660, "sta": 735}, {"flight_id": "OC132", "pair_id": "P16", "tail_id": "TC-SIM07", "origin": "BJV", "dest": "SAW", "std": 770, "sta": 845}, {"flight_id": "OC133", "pair_id": "P17", "tail_id": "TC-SIM07", "origin": "SAW", "dest": "GZT", "std": 915, "sta": 1020}, {"flight_id": "OC134", "pair_id": "P17", "tail_id": "TC-SIM07", "origin": "GZT", "dest": "SAW", "std": 1055, "sta": 1160}, {"flight_id": "OC135", "pair_id": "P18", "tail_id": "TC-SIM07", "origin": "SAW", "dest": "ADB", "std": 1240, "sta": 1315}, {"flight_id": "OC136", "pair_id": "P18", "tail_id": "TC-SIM07", "origin": "ADB", "dest": "SAW", "std": 1350, "sta": 1425}, {"flight_id": "OC137", "pair_id": "P19", "tail_id": "TC-SIM08", "origin": "SAW", "dest": "AYT", "std": 650, "sta": 730}, {"flight_id": "OC138", "pair_id": "P19", "tail_id": "TC-SIM08", "origin": "AYT", "dest": "SAW", "std": 765, "sta": 845}, {"flight_id": "OC139", "pair_id": "P20", "tail_id": "TC-SIM08", "origin": "SAW", "dest": "ESB", "std": 935, "sta": 1005}, {"flight_id": "OC140", "pair_id": "P20", "tail_id": "TC-SIM08", "origin": "ESB", "dest": "SAW", "std": 1040, "sta": 1110}, {"flight_id": "OC141", "pair_id": "P21", "tail_id": "TC-SIM08", "origin": "SAW", "dest": "DIY", "std": 1155, "sta": 1270}, {"flight_id": "OC142", "pair_id": "P21", "tail_id": "TC-SIM08", "origin": "DIY", "dest": "SAW", "std": 1305, "sta": 1420}, {"flight_id": "OC143", "pair_id": "P22", "tail_id": "TC-SIM09", "origin": "SAW", "dest": "AYT", "std": 900, "sta": 980}, {"flight_id": "OC144", "pair_id": "P22", "tail_id": "TC-SIM09", "origin": "AYT", "dest": "SAW", "std": 1015, "sta": 1095}, {"flight_id": "OC145", "pair_id": "P23", "tail_id": "TC-SIM09", "origin": "SAW", "dest": "GZT", "std": 1185, "sta": 1290}, {"flight_id": "OC146", "pair_id": "P23", "tail_id": "TC-SIM09", "origin": "GZT", "dest": "SAW", "std": 1325, "sta": 1430}, {"flight_id": "OC147", "pair_id": "P24", "tail_id": "TC-SIM10", "origin": "SAW", "dest": "DIY", "std": 620, "sta": 735}, {"flight_id": "OC148", "pair_id": "P24", "tail_id": "TC-SIM10", "origin": "DIY", "dest": "SAW", "std": 770, "sta": 885}, {"flight_id": "OC149", "pair_id": "P25", "tail_id": "TC-SIM10", "origin": "SAW", "dest": "GZT", "std": 960, "sta": 1065}, {"flight_id": "OC150", "pair_id": "P25", "tail_id": "TC-SIM10", "origin": "GZT", "dest": "SAW", "std": 1100, "sta": 1205}, {"flight_id": "OC151", "pair_id": "P26", "tail_id": "TC-SIM11", "origin": "SAW", "dest": "BJV", "std": 635, "sta": 710}, {"flight_id": "OC152", "pair_id": "P26", "tail_id": "TC-SIM11", "origin": "BJV", "dest": "SAW", "std": 745, "sta": 820}, {"flight_id": "OC153", "pair_id": "P27", "tail_id": "TC-SIM11", "origin": "SAW", "dest": "GZT", "std": 910, "sta": 1015}, {"flight_id": "OC154", "pair_id": "P27", "tail_id": "TC-SIM11", "origin": "GZT", "dest": "SAW", "std": 1050, "sta": 1155}, {"flight_id": "OC155", "pair_id": "P28", "tail_id": "TC-SIM12", "origin": "SAW", "dest": "BJV", "std": 555, "sta": 630}, {"flight_id": "OC156", "pair_id": "P28", "tail_id": "TC-SIM12", "origin": "BJV", "dest": "SAW", "std": 665, "sta": 740}, {"flight_id": "OC157", "pair_id": "P29", "tail_id": "TC-SIM12", "origin": "SAW", "dest": "ADB", "std": 820, "sta": 895}, {"flight_id": "OC158", "pair_id": "P29", "tail_id": "TC-SIM12", "origin": "ADB", "dest": "SAW", "std": 930, "sta": 1005}]}
+{
+  "airports": [
+    {
+      "block_time": null,
+      "code": "SAW",
+      "mtt": 45,
+      "role": "hub"
+    },
+    {
+      "block_time": 70,
+      "code": "ESB",
+      "mtt": 35,
+      "role": "spoke"
+    },
+    {
+      "block_time": 75,
+      "code": "ADB",
+      "mtt": 35,
+      "role": "spoke"
+    },
+    {
+      "block_time": 80,
+      "code": "AYT",
+      "mtt": 35,
+      "role": "spoke"
+    },
+    {
+      "block_time": 75,
+      "code": "BJV",
+      "mtt": 35,
+      "role": "spoke"
+    },
+    {
+      "block_time": 105,
+      "code": "GZT",
+      "mtt": 35,
+      "role": "spoke"
+    },
+    {
+      "block_time": 110,
+      "code": "TZX",
+      "mtt": 35,
+      "role": "spoke"
+    },
+    {
+      "block_time": 115,
+      "code": "DIY",
+      "mtt": 35,
+      "role": "spoke"
+    }
+  ],
+  "flights": [
+    {
+      "dest": "ESB",
+      "flight_id": "OC101",
+      "origin": "SAW",
+      "pair_id": "P1",
+      "sta": 940,
+      "std": 870,
+      "tail_id": "TC-SIM01"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC102",
+      "origin": "ESB",
+      "pair_id": "P1",
+      "sta": 1045,
+      "std": 975,
+      "tail_id": "TC-SIM01"
+    },
+    {
+      "dest": "ESB",
+      "flight_id": "OC103",
+      "origin": "SAW",
+      "pair_id": "P2",
+      "sta": 1160,
+      "std": 1090,
+      "tail_id": "TC-SIM01"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC104",
+      "origin": "ESB",
+      "pair_id": "P2",
+      "sta": 1265,
+      "std": 1195,
+      "tail_id": "TC-SIM01"
+    },
+    {
+      "dest": "GZT",
+      "flight_id": "OC105",
+      "origin": "SAW",
+      "pair_id": "P3",
+      "sta": 630,
+      "std": 525,
+      "tail_id": "TC-SIM02"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC106",
+      "origin": "GZT",
+      "pair_id": "P3",
+      "sta": 770,
+      "std": 665,
+      "tail_id": "TC-SIM02"
+    },
+    {
+      "dest": "AYT",
+      "flight_id": "OC107",
+      "origin": "SAW",
+      "pair_id": "P4",
+      "sta": 900,
+      "std": 820,
+      "tail_id": "TC-SIM02"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC108",
+      "origin": "AYT",
+      "pair_id": "P4",
+      "sta": 1015,
+      "std": 935,
+      "tail_id": "TC-SIM02"
+    },
+    {
+      "dest": "DIY",
+      "flight_id": "OC109",
+      "origin": "SAW",
+      "pair_id": "P5",
+      "sta": 1210,
+      "std": 1095,
+      "tail_id": "TC-SIM02"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC110",
+      "origin": "DIY",
+      "pair_id": "P5",
+      "sta": 1360,
+      "std": 1245,
+      "tail_id": "TC-SIM02"
+    },
+    {
+      "dest": "GZT",
+      "flight_id": "OC111",
+      "origin": "SAW",
+      "pair_id": "P6",
+      "sta": 630,
+      "std": 525,
+      "tail_id": "TC-SIM03"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC112",
+      "origin": "GZT",
+      "pair_id": "P6",
+      "sta": 770,
+      "std": 665,
+      "tail_id": "TC-SIM03"
+    },
+    {
+      "dest": "AYT",
+      "flight_id": "OC113",
+      "origin": "SAW",
+      "pair_id": "P7",
+      "sta": 920,
+      "std": 840,
+      "tail_id": "TC-SIM03"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC114",
+      "origin": "AYT",
+      "pair_id": "P7",
+      "sta": 1035,
+      "std": 955,
+      "tail_id": "TC-SIM03"
+    },
+    {
+      "dest": "AYT",
+      "flight_id": "OC115",
+      "origin": "SAW",
+      "pair_id": "P8",
+      "sta": 1175,
+      "std": 1095,
+      "tail_id": "TC-SIM03"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC116",
+      "origin": "AYT",
+      "pair_id": "P8",
+      "sta": 1290,
+      "std": 1210,
+      "tail_id": "TC-SIM03"
+    },
+    {
+      "dest": "ADB",
+      "flight_id": "OC117",
+      "origin": "SAW",
+      "pair_id": "P9",
+      "sta": 780,
+      "std": 705,
+      "tail_id": "TC-SIM04"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC118",
+      "origin": "ADB",
+      "pair_id": "P9",
+      "sta": 890,
+      "std": 815,
+      "tail_id": "TC-SIM04"
+    },
+    {
+      "dest": "ESB",
+      "flight_id": "OC119",
+      "origin": "SAW",
+      "pair_id": "P10",
+      "sta": 1045,
+      "std": 975,
+      "tail_id": "TC-SIM04"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC120",
+      "origin": "ESB",
+      "pair_id": "P10",
+      "sta": 1150,
+      "std": 1080,
+      "tail_id": "TC-SIM04"
+    },
+    {
+      "dest": "ADB",
+      "flight_id": "OC121",
+      "origin": "SAW",
+      "pair_id": "P11",
+      "sta": 490,
+      "std": 415,
+      "tail_id": "TC-SIM05"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC122",
+      "origin": "ADB",
+      "pair_id": "P11",
+      "sta": 600,
+      "std": 525,
+      "tail_id": "TC-SIM05"
+    },
+    {
+      "dest": "ADB",
+      "flight_id": "OC123",
+      "origin": "SAW",
+      "pair_id": "P12",
+      "sta": 765,
+      "std": 690,
+      "tail_id": "TC-SIM05"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC124",
+      "origin": "ADB",
+      "pair_id": "P12",
+      "sta": 875,
+      "std": 800,
+      "tail_id": "TC-SIM05"
+    },
+    {
+      "dest": "AYT",
+      "flight_id": "OC125",
+      "origin": "SAW",
+      "pair_id": "P13",
+      "sta": 1055,
+      "std": 975,
+      "tail_id": "TC-SIM05"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC126",
+      "origin": "AYT",
+      "pair_id": "P13",
+      "sta": 1170,
+      "std": 1090,
+      "tail_id": "TC-SIM05"
+    },
+    {
+      "dest": "DIY",
+      "flight_id": "OC127",
+      "origin": "SAW",
+      "pair_id": "P14",
+      "sta": 900,
+      "std": 785,
+      "tail_id": "TC-SIM06"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC128",
+      "origin": "DIY",
+      "pair_id": "P14",
+      "sta": 1050,
+      "std": 935,
+      "tail_id": "TC-SIM06"
+    },
+    {
+      "dest": "GZT",
+      "flight_id": "OC129",
+      "origin": "SAW",
+      "pair_id": "P15",
+      "sta": 1250,
+      "std": 1145,
+      "tail_id": "TC-SIM06"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC130",
+      "origin": "GZT",
+      "pair_id": "P15",
+      "sta": 1390,
+      "std": 1285,
+      "tail_id": "TC-SIM06"
+    },
+    {
+      "dest": "BJV",
+      "flight_id": "OC131",
+      "origin": "SAW",
+      "pair_id": "P16",
+      "sta": 735,
+      "std": 660,
+      "tail_id": "TC-SIM07"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC132",
+      "origin": "BJV",
+      "pair_id": "P16",
+      "sta": 845,
+      "std": 770,
+      "tail_id": "TC-SIM07"
+    },
+    {
+      "dest": "GZT",
+      "flight_id": "OC133",
+      "origin": "SAW",
+      "pair_id": "P17",
+      "sta": 1020,
+      "std": 915,
+      "tail_id": "TC-SIM07"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC134",
+      "origin": "GZT",
+      "pair_id": "P17",
+      "sta": 1160,
+      "std": 1055,
+      "tail_id": "TC-SIM07"
+    },
+    {
+      "dest": "ADB",
+      "flight_id": "OC135",
+      "origin": "SAW",
+      "pair_id": "P18",
+      "sta": 1315,
+      "std": 1240,
+      "tail_id": "TC-SIM07"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC136",
+      "origin": "ADB",
+      "pair_id": "P18",
+      "sta": 1425,
+      "std": 1350,
+      "tail_id": "TC-SIM07"
+    },
+    {
+      "dest": "AYT",
+      "flight_id": "OC137",
+      "origin": "SAW",
+      "pair_id": "P19",
+      "sta": 730,
+      "std": 650,
+      "tail_id": "TC-SIM08"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC138",
+      "origin": "AYT",
+      "pair_id": "P19",
+      "sta": 845,
+      "std": 765,
+      "tail_id": "TC-SIM08"
+    },
+    {
+      "dest": "ESB",
+      "flight_id": "OC139",
+      "origin": "SAW",
+      "pair_id": "P20",
+      "sta": 1005,
+      "std": 935,
+      "tail_id": "TC-SIM08"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC140",
+      "origin": "ESB",
+      "pair_id": "P20",
+      "sta": 1110,
+      "std": 1040,
+      "tail_id": "TC-SIM08"
+    },
+    {
+      "dest": "DIY",
+      "flight_id": "OC141",
+      "origin": "SAW",
+      "pair_id": "P21",
+      "sta": 1270,
+      "std": 1155,
+      "tail_id": "TC-SIM08"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC142",
+      "origin": "DIY",
+      "pair_id": "P21",
+      "sta": 1420,
+      "std": 1305,
+      "tail_id": "TC-SIM08"
+    },
+    {
+      "dest": "AYT",
+      "flight_id": "OC143",
+      "origin": "SAW",
+      "pair_id": "P22",
+      "sta": 980,
+      "std": 900,
+      "tail_id": "TC-SIM09"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC144",
+      "origin": "AYT",
+      "pair_id": "P22",
+      "sta": 1095,
+      "std": 1015,
+      "tail_id": "TC-SIM09"
+    },
+    {
+      "dest": "GZT",
+      "flight_id": "OC145",
+      "origin": "SAW",
+      "pair_id": "P23",
+      "sta": 1290,
+      "std": 1185,
+      "tail_id": "TC-SIM09"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC146",
+      "origin": "GZT",
+      "pair_id": "P23",
+      "sta": 1430,
+      "std": 1325,
+      "tail_id": "TC-SIM09"
+    },
+    {
+      "dest": "DIY",
+      "flight_id": "OC147",
+      "origin": "SAW",
+      "pair_id": "P24",
+      "sta": 735,
+      "std": 620,
+      "tail_id": "TC-SIM10"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC148",
+      "origin": "DIY",
+      "pair_id": "P24",
+      "sta": 885,
+      "std": 770,
+      "tail_id": "TC-SIM10"
+    },
+    {
+      "dest": "GZT",
+      "flight_id": "OC149",
+      "origin": "SAW",
+      "pair_id": "P25",
+      "sta": 1065,
+      "std": 960,
+      "tail_id": "TC-SIM10"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC150",
+      "origin": "GZT",
+      "pair_id": "P25",
+      "sta": 1205,
+      "std": 1100,
+      "tail_id": "TC-SIM10"
+    },
+    {
+      "dest": "BJV",
+      "flight_id": "OC151",
+      "origin": "SAW",
+      "pair_id": "P26",
+      "sta": 710,
+      "std": 635,
+      "tail_id": "TC-SIM11"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC152",
+      "origin": "BJV",
+      "pair_id": "P26",
+      "sta": 820,
+      "std": 745,
+      "tail_id": "TC-SIM11"
+    },
+    {
+      "dest": "GZT",
+      "flight_id": "OC153",
+      "origin": "SAW",
+      "pair_id": "P27",
+      "sta": 1015,
+      "std": 910,
+      "tail_id": "TC-SIM11"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC154",
+      "origin": "GZT",
+      "pair_id": "P27",
+      "sta": 1155,
+      "std": 1050,
+      "tail_id": "TC-SIM11"
+    },
+    {
+      "dest": "BJV",
+      "flight_id": "OC155",
+      "origin": "SAW",
+      "pair_id": "P28",
+      "sta": 630,
+      "std": 555,
+      "tail_id": "TC-SIM12"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC156",
+      "origin": "BJV",
+      "pair_id": "P28",
+      "sta": 740,
+      "std": 665,
+      "tail_id": "TC-SIM12"
+    },
+    {
+      "dest": "ADB",
+      "flight_id": "OC157",
+      "origin": "SAW",
+      "pair_id": "P29",
+      "sta": 895,
+      "std": 820,
+      "tail_id": "TC-SIM12"
+    },
+    {
+      "dest": "SAW",
+      "flight_id": "OC158",
+      "origin": "ADB",
+      "pair_id": "P29",
+      "sta": 1005,
+      "std": 930,
+      "tail_id": "TC-SIM12"
+    }
+  ],
+  "schedule_id": "sched-04",
+  "seed": 4,
+  "tails": [
+    {
+      "ac_type": "A320",
+      "base": "SAW",
+      "seats": 180,
+      "tail_id": "TC-SIM01"
+    },
+    {
+      "ac_type": "A320",
+      "base": "SAW",
+      "seats": 180,
+      "tail_id": "TC-SIM02"
+    },
+    {
+      "ac_type": "A320",
+      "base": "SAW",
+      "seats": 180,
+      "tail_id": "TC-SIM03"
+    },
+    {
+      "ac_type": "A320",
+      "base": "SAW",
+      "seats": 180,
+      "tail_id": "TC-SIM04"
+    },
+    {
+      "ac_type": "A320",
+      "base": "SAW",
+      "seats": 180,
+      "tail_id": "TC-SIM05"
+    },
+    {
+      "ac_type": "A320",
+      "base": "SAW",
+      "seats": 180,
+      "tail_id": "TC-SIM06"
+    },
+    {
+      "ac_type": "A320",
+      "base": "SAW",
+      "seats": 180,
+      "tail_id": "TC-SIM07"
+    },
+    {
+      "ac_type": "A320",
+      "base": "SAW",
+      "seats": 180,
+      "tail_id": "TC-SIM08"
+    },
+    {
+      "ac_type": "A320",
+      "base": "SAW",
+      "seats": 180,
+      "tail_id": "TC-SIM09"
+    },
+    {
+      "ac_type": "A320",
+      "base": "SAW",
+      "seats": 180,
+      "tail_id": "TC-SIM10"
+    },
+    {
+      "ac_type": "A320",
+      "base": "SAW",
+      "seats": 180,
+      "tail_id": "TC-SIM11"
+    },
+    {
+      "ac_type": "A320",
+      "base": "SAW",
+      "seats": 180,
+      "tail_id": "TC-SIM12"
+    }
+  ]
+}
