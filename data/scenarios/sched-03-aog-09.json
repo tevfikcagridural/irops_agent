@@ -1,0 +1,12 @@
+{
+  "aog": {
+    "airport": "GZT",
+    "return_time": 1285,
+    "start": 960,
+    "tail_id": "TC-SIM07"
+  },
+  "scenario_id": "sched-03-aog-09",
+  "schedule_id": "sched-03",
+  "split": "dev",
+  "stratum": "spoke-long"
+}

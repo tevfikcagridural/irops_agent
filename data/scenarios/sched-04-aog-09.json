@@ -1,0 +1,12 @@
+{
+  "aog": {
+    "airport": "BJV",
+    "return_time": 1195,
+    "start": 630,
+    "tail_id": "TC-SIM12"
+  },
+  "scenario_id": "sched-04-aog-09",
+  "schedule_id": "sched-04",
+  "split": "test",
+  "stratum": "spoke-long"
+}

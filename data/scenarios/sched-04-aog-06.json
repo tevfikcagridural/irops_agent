@@ -1,0 +1,12 @@
+{
+  "aog": {
+    "airport": "DIY",
+    "return_time": 990,
+    "start": 900,
+    "tail_id": "TC-SIM06"
+  },
+  "scenario_id": "sched-04-aog-06",
+  "schedule_id": "sched-04",
+  "split": "test",
+  "stratum": "spoke-short"
+}

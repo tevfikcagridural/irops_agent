@@ -66,3 +66,10 @@ class AOG(BaseModel):
 		if self.return_time <= self.start:
 			raise ValueError(f"Return time must be after start")
 		return self
+
+class Scenario(BaseModel):
+	scenario_id: str
+	schedule_id: str
+	aog: AOG
+	stratum: Literal["hub-short", "hub-medium", "hub-long", "spoke-short", "spoke-medium", "spoke-long"]
+	split: Literal["dev", "test"]

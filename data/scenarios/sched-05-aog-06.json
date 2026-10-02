@@ -1,0 +1,12 @@
+{
+  "aog": {
+    "airport": "ESB",
+    "return_time": 1115,
+    "start": 995,
+    "tail_id": "TC-SIM10"
+  },
+  "scenario_id": "sched-05-aog-06",
+  "schedule_id": "sched-05",
+  "split": "test",
+  "stratum": "spoke-short"
+}

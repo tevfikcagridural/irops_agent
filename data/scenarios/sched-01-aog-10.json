@@ -1,0 +1,12 @@
+{
+  "aog": {
+    "airport": "TZX",
+    "return_time": 1310,
+    "start": 710,
+    "tail_id": "TC-SIM07"
+  },
+  "scenario_id": "sched-01-aog-10",
+  "schedule_id": "sched-01",
+  "split": "test",
+  "stratum": "spoke-long"
+}

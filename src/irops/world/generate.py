@@ -1,8 +1,13 @@
 from pydantic import BaseModel
-from irops.world.models import Airport, Tail, Schedule, Flight
+from irops.world.models import Airport, Tail, Schedule, Flight, AOG, Scenario
+from irops.core.views import rotation
 import random
 import json
 from pathlib import Path
+from typing import List
+
+ROOT = Path(__file__).resolve().parents[3]
+DATA_DIR = ROOT / "data" / "scenarios"
 
 AIRPORTS = [
     Airport(code="SAW", role="hub", block_time=None, mtt=45),
@@ -14,21 +19,37 @@ AIRPORTS = [
     Airport(code="TZX", role="spoke", block_time=110, mtt=35),
     Airport(code="DIY", role="spoke", block_time=115, mtt=35)
 ]
-
-tail_ids = [f"TC-SIM{i:02d}" for i in range(1, 13)]
-TAILS = [Tail(tail_id=id) for id in tail_ids]
+TAIL_IDS = [f"TC-SIM{i:02d}" for i in range(1, 13)]
+TAILS = [Tail(tail_id=id) for id in TAIL_IDS]
+STRATA = {
+    "hub-short": ("hub", 60, 125),
+    "hub-medium": ("hub", 125, 305),
+    "hub-long": ("hub", 305, 605),
+    "spoke-short": ("spoke", 60, 125),
+    "spoke-medium": ("spoke", 125, 305),
+    "spoke-long": ("spoke", 305, 605)
+}
+SPLIT_COUNTS = {
+    "hub-short": (2, 6),
+    "hub-medium": (2, 7),
+    "hub-long": (1, 7),
+    "spoke-short": (2, 6),
+    "spoke-medium": (2, 7),
+    "spoke-long": (1, 7)
+}
+LATEST_RETURN = 1320 # 22:00
 
 def generate_schedule(seed: int) -> Schedule:
     rng = random.Random(seed)
 
-    spokes  = [a for a in AIRPORTS if a.role == "spoke"]
+    spokes  = [a.model_copy() for a in AIRPORTS if a.role == "spoke"]
     block = {a.code: a.block_time for a in AIRPORTS if a.code != "SAW"}
 
     n_three = rng.randint(4,8)
-    three_set = set(rng.sample(tail_ids, n_three))
+    three_set = set(rng.sample(TAIL_IDS, n_three))
 
     legs = []
-    for tail_id in tail_ids:
+    for tail_id in TAIL_IDS:
         n_trips = 3 if tail_id in three_set else 2
         trip_spokes = [rng.choice(spokes) for i in range(n_trips)]
         hub_turns = [rng.randrange(45, 125, 5) for i in range(n_trips - 1)]
@@ -111,12 +132,80 @@ def generate_schedule(seed: int) -> Schedule:
         flights=flights
     )
 
-def write_json(model, path):
-    with open(path, 'w') as f:
-        f.write(json.dumps(model.model_dump(), sort_keys=True, indent=2) + "\n")
+def write_json(model: BaseModel, path: Path):
+    path.write_text(json.dumps(model.model_dump(), sort_keys=True, indent=2) + "\n", encoding="utf-8")
+
+def make_aog(schedule, stratum, rng, used):
+    candidates = []
+    location, lo, hi = stratum
+
+    for tails in schedule.tails:
+        tail_flights = rotation(schedule, tails.tail_id)
+        for i, flight in enumerate(tail_flights[:-1]):
+            if flight.flight_id in used:
+                continue
+
+            if location == "hub" and flight.dest == "SAW":
+                candidates.append((flight, tail_flights[i + 1]))
+            elif location == "spoke" and flight.dest != "SAW":
+                candidates.append((flight, tail_flights[i + 1]))
+
+    for i in range(100):
+        d = rng.randrange(lo, hi, 5)
+        valid = []
+        if i == 99:
+            raise RuntimeError(f"No valid candidates found for {schedule.schedule_id} - {stratum}")
+
+        for flight, next_flight in candidates:
+            if next_flight.std < flight.sta + d and flight.sta + d <= LATEST_RETURN:
+                valid.append(flight)
+
+        if valid:
+            f = rng.choice(valid)
+            used.add(f.flight_id)
+            return AOG(tail_id=f.tail_id, airport=f.dest, start=f.sta, return_time=f.sta + d)
+
+def generate_scenarios(schedules: List[Schedule]) -> list[Scenario]:
+    slots = []
+    for k, v in SPLIT_COUNTS.items():
+        slots.extend([(k, "dev") for _ in range(v[0])])
+        slots.extend([(k, "test") for _ in range(v[1])])
+
+    deal = {s.schedule_id: [] for s in schedules}
+    for i, slot in enumerate(slots):
+        deal[schedules[i % 5].schedule_id].append(slot)
+    scenarios = []
+    for schedule in schedules:
+        index = 1
+        used = set()
+        for stratum, split in deal[schedule.schedule_id]:
+            rng = random.Random(schedule.seed * 100 + index)
+            aog = make_aog(schedule, STRATA[stratum], rng, used)
+            scenario_id = f"{schedule.schedule_id}-aog-{index:02d}"
+            scenarios.append(
+                Scenario(
+                    scenario_id=scenario_id,
+                    schedule_id=schedule.schedule_id,
+                    aog=aog,
+                    stratum=stratum,
+                    split=split
+                )
+            )
+            index += 1
+
+    scenarios.sort(key=lambda sc: sc.scenario_id)
+    return scenarios
+
 
 def main():
+    schedules = []
     for seed in range(1,6):
-        write_json(generate_schedule(seed), Path(f"data/scenarios/sched-{seed:02d}.json"))
+        schedule = generate_schedule(seed)
+        write_json(schedule, DATA_DIR / f"{schedule.schedule_id}.json")
+        schedules.append(schedule)
+
+    scenarios = generate_scenarios(schedules)
+    for sc in scenarios:
+        write_json(sc, DATA_DIR / f"{sc.scenario_id}.json")
 
 if __name__ == "__main__": main()

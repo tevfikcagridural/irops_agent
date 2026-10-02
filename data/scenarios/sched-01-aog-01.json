@@ -1,0 +1,12 @@
+{
+  "aog": {
+    "airport": "SAW",
+    "return_time": 1210,
+    "start": 1105,
+    "tail_id": "TC-SIM05"
+  },
+  "scenario_id": "sched-01-aog-01",
+  "schedule_id": "sched-01",
+  "split": "dev",
+  "stratum": "hub-short"
+}

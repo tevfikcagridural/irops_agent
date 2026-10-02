@@ -1,0 +1,12 @@
+{
+  "aog": {
+    "airport": "AYT",
+    "return_time": 1320,
+    "start": 1055,
+    "tail_id": "TC-SIM05"
+  },
+  "scenario_id": "sched-04-aog-08",
+  "schedule_id": "sched-04",
+  "split": "test",
+  "stratum": "spoke-medium"
+}
