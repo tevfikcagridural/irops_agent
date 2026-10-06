@@ -10,6 +10,26 @@ import json
 def scenarios():
     return generate_scenarios([generate_schedule(s) for s in range(1, 6)])
 
+@pytest.fixture(scope="module")
+def load_schedule():
+    def load(schedule_id):
+        with open(DATA_DIR / f"{schedule_id}.json", "r") as file:
+            return Schedule.model_validate(json.loads(file.read()))
+
+    return load
+
+def test_count_and_ids(scenarios):
+    ids = [s.scenario_id for s in scenarios]
+
+    assert sorted(list(set(ids))) == sorted(ids)
+
+    assert len(ids) == 5 * sum([v[0] for v in SPLIT_COUNTS.values()])
+    distribution = {id[:8]: None for id in ids}
+    for k in distribution.keys():
+        distribution[k] = sum([int(id[-2:]) for id in ids if id[:8] ==k ])
+
+    for k in distribution.keys():
+        assert distribution[k] == 55
 
 def test_split_counts(scenarios):
     assert len([s for s in scenarios if s.split == 'dev']) == 10
@@ -36,16 +56,15 @@ def test_airport_matches_stratum(scenarios):
 def test_duration_in_range(scenarios):
     for s in scenarios:
         time_duration = s.aog.return_time - s.aog.start
-        assert STRATA[s.stratum][1] <= time_duration <= STRATA[s.stratum][2]
+        lo, hi = STRATA[s.stratum][1], STRATA[s.stratum][2]
+        assert lo <= time_duration < hi
         assert time_duration % 5 == 0
 
-def test_start_is_an_arrival(scenarios):
+def test_start_is_an_arrival(scenarios, load_schedule):
     for s in scenarios:
-        with open(DATA_DIR / f"{s.schedule_id}.json", "r") as file:
-                schedule = Schedule.model_validate(json.loads(file.read()))
+        schedule = load_schedule(s.schedule_id)
 
-        assert s.aog.airport in [f.dest for f in schedule.flights if f.tail_id == s.aog.tail_id]
-        assert s.aog.start in [f.sta for f in schedule.flights if f.tail_id == s.aog.tail_id]
+        assert any([f.dest==s.aog.airport and f.sta==s.aog.start for f in schedule.flights if f.tail_id == s.aog.tail_id])
 
 def test_return_by_2200(scenarios):
     for s in scenarios:
@@ -58,10 +77,9 @@ def test_aog_hits_a_flight(scenarios):
         violations = validate(schedule, s.aog, PlannedDay(schedule=schedule, cancelled=[]))
         assert len([v for v in violations if v.code == 'AOG']) >= 1
 
-def test_cancel_rest_of_day_is_valid(scenarios):
+def test_cancel_rest_of_day_is_valid(scenarios, load_schedule):
     for s in scenarios:
-        with open(DATA_DIR / f"{s.schedule_id}.json", "r") as file:
-            schedule = Schedule.model_validate(json.loads(file.read()))
+        schedule = load_schedule(s.schedule_id)
 
         flights_to_cancel = [f.flight_id for f in schedule.flights if f.tail_id == s.aog.tail_id and f.std >= s.aog.start]
         new_schedule = schedule.model_copy(deep=True)

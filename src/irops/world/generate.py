@@ -4,7 +4,6 @@ from irops.core.views import rotation
 import random
 import json
 from pathlib import Path
-from typing import List
 
 ROOT = Path(__file__).resolve().parents[3]
 DATA_DIR = ROOT / "data" / "scenarios"
@@ -139,8 +138,8 @@ def make_aog(schedule, stratum, rng, used):
     candidates = []
     location, lo, hi = stratum
 
-    for tails in schedule.tails:
-        tail_flights = rotation(schedule, tails.tail_id)
+    for tail in schedule.tails:
+        tail_flights = rotation(schedule, tail.tail_id)
         for i, flight in enumerate(tail_flights[:-1]):
             if flight.flight_id in used:
                 continue
@@ -150,11 +149,9 @@ def make_aog(schedule, stratum, rng, used):
             elif location == "spoke" and flight.dest != "SAW":
                 candidates.append((flight, tail_flights[i + 1]))
 
-    for i in range(100):
+    for i in range(101):
         d = rng.randrange(lo, hi, 5)
         valid = []
-        if i == 99:
-            raise RuntimeError(f"No valid candidates found for {schedule.schedule_id} - {stratum}")
 
         for flight, next_flight in candidates:
             if next_flight.std < flight.sta + d and flight.sta + d <= LATEST_RETURN:
@@ -165,7 +162,9 @@ def make_aog(schedule, stratum, rng, used):
             used.add(f.flight_id)
             return AOG(tail_id=f.tail_id, airport=f.dest, start=f.sta, return_time=f.sta + d)
 
-def generate_scenarios(schedules: List[Schedule]) -> list[Scenario]:
+    raise RuntimeError(f"No valid candidates found for {stratum} - {STRATA[stratum]}")
+
+def generate_scenarios(schedules: list[Schedule]) -> list[Scenario]:
     slots = []
     for k, v in SPLIT_COUNTS.items():
         slots.extend([(k, "dev") for _ in range(v[0])])
@@ -173,7 +172,7 @@ def generate_scenarios(schedules: List[Schedule]) -> list[Scenario]:
 
     deal = {s.schedule_id: [] for s in schedules}
     for i, slot in enumerate(slots):
-        deal[schedules[i % 5].schedule_id].append(slot)
+        deal[schedules[i % len(schedules)].schedule_id].append(slot)
     scenarios = []
     for schedule in schedules:
         index = 1
