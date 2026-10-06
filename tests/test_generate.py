@@ -6,7 +6,6 @@ from irops.world.models import Schedule
 import pytest
 from collections import Counter
 import json
-from pathlib import Path
 
 SEED_DATA = [i for i in range(1,6)]
 

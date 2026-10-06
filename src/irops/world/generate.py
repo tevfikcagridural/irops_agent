@@ -126,8 +126,8 @@ def generate_schedule(seed: int) -> Schedule:
     return Schedule(
         schedule_id=f"sched-{seed:02d}",
         seed=seed,
-        airports=AIRPORTS,
-        tails=TAILS,
+        airports=[a.model_copy() for a in AIRPORTS],
+        tails=[t.model_copy() for t in TAILS],
         flights=flights
     )
 
@@ -136,7 +136,7 @@ def write_json(model: BaseModel, path: Path):
 
 def make_aog(schedule, stratum, rng, used):
     candidates = []
-    location, lo, hi = stratum
+    location, lo, hi = STRATA[stratum]
 
     for tail in schedule.tails:
         tail_flights = rotation(schedule, tail.tail_id)
@@ -149,7 +149,7 @@ def make_aog(schedule, stratum, rng, used):
             elif location == "spoke" and flight.dest != "SAW":
                 candidates.append((flight, tail_flights[i + 1]))
 
-    for i in range(101):
+    for i in range(100):
         d = rng.randrange(lo, hi, 5)
         valid = []
 
@@ -162,7 +162,7 @@ def make_aog(schedule, stratum, rng, used):
             used.add(f.flight_id)
             return AOG(tail_id=f.tail_id, airport=f.dest, start=f.sta, return_time=f.sta + d)
 
-    raise RuntimeError(f"No valid candidates found for {stratum} - {STRATA[stratum]}")
+    raise RuntimeError(f"No valid candidates found for {schedule.schedule_id} {stratum}")
 
 def generate_scenarios(schedules: list[Schedule]) -> list[Scenario]:
     slots = []
@@ -179,7 +179,7 @@ def generate_scenarios(schedules: list[Schedule]) -> list[Scenario]:
         used = set()
         for stratum, split in deal[schedule.schedule_id]:
             rng = random.Random(schedule.seed * 100 + index)
-            aog = make_aog(schedule, STRATA[stratum], rng, used)
+            aog = make_aog(schedule, stratum, rng, used)
             scenario_id = f"{schedule.schedule_id}-aog-{index:02d}"
             scenarios.append(
                 Scenario(

@@ -70,10 +70,9 @@ def test_return_by_2200(scenarios):
     for s in scenarios:
         assert s.aog.return_time <= 1320
 
-def test_aog_hits_a_flight(scenarios):
+def test_aog_hits_a_flight(scenarios, load_schedule):
     for s in scenarios:
-        with open(DATA_DIR / f"{s.schedule_id}.json", "r") as file:
-            schedule = Schedule.model_validate(json.loads(file.read()))
+        schedule = load_schedule(s.schedule_id)
         violations = validate(schedule, s.aog, PlannedDay(schedule=schedule, cancelled=[]))
         assert len([v for v in violations if v.code == 'AOG']) >= 1
 
