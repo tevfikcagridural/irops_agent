@@ -2,9 +2,11 @@ import matplotlib
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter
+from matplotlib.axes import Axes
+import matplotlib.patches as mpatches
+from matplotlib.ticker import FuncFormatter, MultipleLocator
 from irops.core.plan import PlannedDay
-from irops.world.models import Schedule
+from irops.world.models import Schedule, AOG
 
 def classify(baseline: Schedule, planned: PlannedDay) -> dict[str, str]:
     classified = {}
@@ -29,46 +31,61 @@ COLORS = {
 
 AOG_SHADE = {"c":"tab:red", "alpha":0.15}
 
-def draw_day(ax, baseline, planned, aog, title):
+def draw_day(ax: Axes, baseline: Schedule, planned: PlannedDay, aog: AOG, title: str):
+
     def minutes_to_time(x, pos):
-        hours = int((x // 60) % 24)  # Modulo 24 handles values over 1440 (midnight rollover)
+        hours = int((x // 60) % 24)
         minutes = int(x % 60)
         return f"{hours:02d}:{minutes:02d}"
     formatter = FuncFormatter(minutes_to_time)
+
     statuses = classify(baseline, planned)
-    tail_ids = [t.tail_id for t in baseline.tails]
-    planned_filghts_by_tail_id = {tid: [f for f in planned.schedule.flights if f.tail_id == tid] for tid in tail_ids}
-    baseline_flight_by_flight_id = {f.flight_id: f for f in baseline.flights}
-    for y, tid in enumerate(tail_ids):
-        flights = planned_filghts_by_tail_id[tid]
+    tail_ids = [t.tail_id for t in planned.schedule.tails]
 
-        for flight in flights:
-            if flight.flight_id in planned.cancelled:
-                flight = baseline_flight_by_flight_id[flight.flight_id]
+    baseline_by_tid = {tid: [f for f in baseline.flights if f.tail_id == tid] for tid in tail_ids}
+    planned_by_fid = {f.flight_id : f for f in planned.schedule.flights}
+    baseline_by_fid = {f.flight_id: f for f in baseline.flights}
 
-            status = statuses[flight.flight_id]
+    for tid in tail_ids:
+        flights = baseline_by_tid[tid]
 
+        for f in flights:
+            status = statuses[f.flight_id]
+            if f.flight_id in planned.cancelled:
+                flight = baseline_by_fid[f.flight_id]
+            else:
+                flight = planned_by_fid[f.flight_id]
+
+            y = tail_ids.index(flight.tail_id)
             rect = ax.barh(y, flight.sta - flight.std, left=flight.std,
                             color=COLORS[status]["c"],
                             edgecolor=COLORS[status].get("edgecolor", None),
                             hatch=COLORS[status].get("hatch", None))
-            if aog:
-                if flight.tail_id == aog.tail_id:
-                    ax.barh(y, aog.return_time - aog.start, left=aog.start,
-                        color=AOG_SHADE["c"], alpha=AOG_SHADE["alpha"])
 
             ax.bar_label(rect, [flight.flight_id], label_type='center')
 
-        ax.set_yticks(range(len(tail_ids)), tail_ids)
-        ax.xaxis.set_major_formatter(formatter)
-        ax.set_title(title)
+        if aog:
+            if aog.tail_id == tid:
+                ax.barh(y, aog.return_time - aog.start, left=aog.start,
+                    color=AOG_SHADE["c"], alpha=AOG_SHADE["alpha"], zorder=0)
 
 
-def render(baseline, aog, planned, path):
+    ax.set_yticks(range(len(tail_ids)), tail_ids)
+    ax.xaxis.set_major_formatter(formatter)
+    ax.set_title(title)
+    ax.set_xlim((300, 1500))
+    ax.xaxis.set_major_locator(MultipleLocator(120))
+    ax.invert_yaxis()
 
-    fig, (top, bottom) = plt.subplots(2, 1, sharex=True, figsize=(14,10))
-    draw_day(top, baseline, PlannedDay(schedule=baseline, cancelled=[]), aog=aog, title='Before')
+
+
+def render(baseline: Schedule, aog: AOG, planned: PlannedDay, path: str):
+
+    fig, (top, bottom) = plt.subplots(2, 1, sharex=True, figsize=(14,10), layout='constrained')
+    draw_day(top, baseline, PlannedDay(schedule=baseline, cancelled=[]), aog=None, title='Before')
     draw_day(bottom, baseline, planned, aog=aog, title='After')
-
-    fig.savefig(path / "scenario.png", dpi=100, metadata={"Software": None})
+    handles = [mpatches.Patch(facecolor=val["c"], edgecolor=val.get("edgecolor", None), hatch=val.get("hatch", None), label=label)
+                   for label, val in COLORS.items()]
+    fig.legend(handles=handles, loc='outside right upper')
+    fig.savefig(path, dpi=100, metadata={"Software": None})
     plt.close(fig)

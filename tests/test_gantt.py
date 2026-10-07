@@ -58,17 +58,16 @@ def test_classify_reassigned_beats_delayed(mini):
             assert status == "unchanged"
 
 def test_render_writes_png(mini, tmp_path):
-    render(baseline=mini, aog=None, planned=PlannedDay(schedule=mini), path=tmp_path)
-    with open(tmp_path / "scenario.png", "rb") as file:
+    img_path = tmp_path / "scenario.png"
+    render(baseline=mini, aog=None, planned=PlannedDay(schedule=mini), path=str(img_path))
+    with open(img_path, "rb") as file:
         assert file.read(8) == b"\x89PNG\r\n\x1a\n"
 
 def test_render_is_deterministic(mini, tmp_path):
-    tmp_path1 = tmp_path / "first"
-    tmp_path2 = tmp_path / "second"
-    tmp_path1.mkdir(parents=True, exist_ok=True)
-    tmp_path2.mkdir(parents=True, exist_ok=True)
+    tmp_path1 = tmp_path / "first.png"
+    tmp_path2 = tmp_path / "second.png"
 
-    render(baseline=mini, aog=None, planned=PlannedDay(schedule=mini),path=tmp_path1)
-    render(baseline=mini, aog=None, planned=PlannedDay(schedule=mini),path=tmp_path2)
+    render(baseline=mini, aog=None, planned=PlannedDay(schedule=mini),path=str(tmp_path1))
+    render(baseline=mini, aog=None, planned=PlannedDay(schedule=mini),path=str(tmp_path2))
 
-    assert (tmp_path1 / "scenario.png").read_bytes() == (tmp_path2 / "scenario.png").read_bytes()
+    assert tmp_path1.read_bytes() == tmp_path2.read_bytes()
