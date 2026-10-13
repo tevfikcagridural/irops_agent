@@ -69,14 +69,10 @@ def test_swap_exchanges_rotation_tails(mini):
     ops = [Swap(flight_a="OC102", flight_b="OC106")]
     applied_result = apply_ops(baseline=mini, aog=None, ops=ops)
     applied_flights = {f.flight_id: f.tail_id for f in applied_result.planned.schedule.flights}
-    expected_flights = applied_flights.copy()
-    expected_flights.update({
-        "OC101": "TC-SIM01",
-        "OC106": "TC-SIM01",
-        "OC102": "TC-SIM02",
-        "OC105": "TC-SIM02"
-    })
-    assert applied_flights == expected_flights
+    assert applied_flights == {
+    "OC101": "TC-SIM01", "OC102": "TC-SIM02", "OC103": "TC-SIM02",
+    "OC104": "TC-SIM02", "OC105": "TC-SIM02", "OC106": "TC-SIM01",
+}
 
 @pytest.mark.parametrize(
     "with_aog, flight_a, flight_b, expected_code",
@@ -118,6 +114,13 @@ def test_cancel_twice(mini):
     rejection = applied_result.rejected[0]
     assert rejection.index == 1
     assert rejection.code == "CANCELLED"
+
+def test_cancel_both_legs_frozen(mini, aog):
+    ops = [Cancel(flight_id="OC106")]
+    applied_result = apply_ops(baseline=mini, aog=aog.model_copy(update={"start": 700}), ops=ops)
+    assert applied_result.rejected[0].code == "FROZEN"
+    assert "OC106" in applied_result.rejected[0].message
+    assert "round_trip" not in applied_result.rejected[0].message
 
 def test_bad_op_does_not_block_later_ops(mini):
     ops = [Delay(flight_id="OC999", new_std=720), Delay(flight_id="OC106", new_std=720)]

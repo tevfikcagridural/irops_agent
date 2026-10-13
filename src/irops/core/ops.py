@@ -126,7 +126,7 @@ def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyRes
                     rejected.append(Rejected(index=i, op=op, code=code_b, message=message_b))
                 elif flights[op.flight_a].origin != flights[op.flight_b].origin:
                     code = "DIFFERENT_ORIGIN"
-                    message = REJECTION_CODES[code].format(op.flight_a, flights[op.flight_b].origin, op.flight_b, flights[op.flight_a].tail_id)
+                    message = REJECTION_CODES[code].format(op.flight_a, flights[op.flight_a].origin, op.flight_b, flights[op.flight_b].origin)
                     rejected.append(Rejected(index=i, op=op, code=code, message=message))
                 elif flights[op.flight_a].tail_id == flights[op.flight_b].tail_id:
                     code = "SAME_TAIL"
@@ -170,10 +170,10 @@ def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyRes
 
                 else:
                     for fid, code, message in checks.values():
-                        if code and checks["partner"][1] == "FROZEN" and op.round_trip:
+                        if checks["initial"][1] is None and checks["partner"][1] == "FROZEN":
                             parther_flight = flights[checks["partner"][0]]
                             message = "{0} departs {1}, before the decision time {2}, so it can not be changed. Use round_trip=False to cancel only {3}".format(parther_flight.flight_id, hhmm(parther_flight.std), hhmm(t0), op.flight_id)
-                            rejected.append(Rejected(index=i, op=op, code=code, message=message))
+                            rejected.append(Rejected(index=i, op=op, code=checks["partner"][1], message=message))
                             break
                         elif code:
                             rejected.append(Rejected(index=i, op=op, code=code, message=message))
