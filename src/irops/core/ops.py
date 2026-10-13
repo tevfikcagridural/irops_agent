@@ -15,7 +15,7 @@ REJECTION_CODES = {
     "OFF_GRID":	                "{0}: new_std {1} is not on the 5-minute grid.",
     "BEFORE_STD":               "{0} cannot leave at {1}, before its original STD {2}.",
     "DIFFERENT_ORIGIN":         "Cannot swap {0} ({1}) and {2} ({3}): both flights must leave the same airport.",
-    "SAME_TAIL":                "Cannot swap {0} and {1} both are on {2}"
+    "SAME_TAIL":                "Cannot swap {0} and {1}: both are on {2}."
 }
 
 class Delay(BaseModel):
@@ -62,19 +62,19 @@ def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyRes
     t0 = aog.start if aog else 0
     base_by_id = {f.flight_id: f for f in baseline.flights}
     flights = {f.flight_id: f for f in schedule.flights}
-    cancelled = set()
+    cancelled = []
     rejected = []
 
     def _check_flights(
             flight_id: str,
             base_by_id: dict[str, Flight],
             t0: int,
-            cancelled: set[str]
+            cancelled: list[str]
     ) -> tuple[str, str] | None:
         if not base_by_id.get(flight_id, None):
             code = "UNKNOWN_FLIGHT"
             return (code, REJECTION_CODES[code].format(flight_id))
-        elif base_by_id[flight_id].std <= t0:
+        elif base_by_id[flight_id].std < t0:
             code = "FROZEN"
             return (code, REJECTION_CODES[code].format(flight_id, hhmm(base_by_id[flight_id].std), hhmm(t0)))
         elif flight_id in cancelled:
@@ -107,7 +107,7 @@ def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyRes
                 fid = op.flight_id
                 code, message = _check_flights(fid, base_by_id, t0, cancelled)
 
-                if op.to_tail not in [t.tail_id for t in baseline.tails]:
+                if not code and op.to_tail not in [t.tail_id for t in baseline.tails]:
                     code = "UNKNOWN_TAIL"
                     message = REJECTION_CODES[code].format(op.to_tail)
                 if code:
@@ -126,7 +126,7 @@ def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyRes
                     rejected.append(Rejected(index=i, op=op, code=code_b, message=message_b))
                 elif flights[op.flight_a].origin != flights[op.flight_b].origin:
                     code = "DIFFERENT_ORIGIN"
-                    message = REJECTION_CODES[code].format(op.flight_a, flights[op.flight_a].origin, op.flight_b, flights[op.flight_a].tail_id)
+                    message = REJECTION_CODES[code].format(op.flight_a, flights[op.flight_b].origin, op.flight_b, flights[op.flight_a].tail_id)
                     rejected.append(Rejected(index=i, op=op, code=code, message=message))
                 elif flights[op.flight_a].tail_id == flights[op.flight_b].tail_id:
                     code = "SAME_TAIL"
@@ -134,7 +134,7 @@ def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyRes
                     rejected.append(Rejected(index=i, op=op, code=code, message=message))
                 else:
                     tail_a_flights = [f for f in flights.values() if f.tail_id == flights[op.flight_a].tail_id]
-                    tail_b_flights = [f for f in flights.values() if f.tail_id == flights[op.flight_a].tail_id]
+                    tail_b_flights = [f for f in flights.values() if f.tail_id == flights[op.flight_b].tail_id]
 
                     tail_a = flights[op.flight_a].tail_id
                     tail_b = flights[op.flight_b].tail_id
@@ -165,7 +165,7 @@ def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyRes
                 if all(c[1] is None for c in checks.values()):
                     for vals in checks.values():
                         if vals[0]:
-                            cancelled.add(vals[0])
+                            cancelled.append(vals[0])
                             flights.pop(vals[0])
 
                 else:
@@ -180,12 +180,5 @@ def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyRes
                             break
 
     schedule.flights = list(flights.values())
-    planned = PlannedDay(schedule=schedule, cancelled=list(cancelled))
+    planned = PlannedDay(schedule=schedule, cancelled=sorted(cancelled))
     return ApplyResult(planned=planned, rejected=rejected)
-
-if __name__ == "__main__":
-    import json
-    with open("data/fixtures/mini.json", "r") as file:
-        schedule = Schedule.model_validate(json.loads(file.read()))
-    ops = [Cancel(flight_id="OC101", round_trip=True)]
-    applied_result = apply_ops(baseline=schedule, aog=AOG(tail_id="TC-SIM02", airport="ESB", start=610, return_time=720), ops=ops)

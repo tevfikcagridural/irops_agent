@@ -17,11 +17,9 @@ def test_delay_moves_std_and_sta(mini):
     assert modified_flight.sta == 790
 
 def test_delay_is_absolute(mini):
-    ops1 = [Delay(flight_id="OC106", new_std=720)]
-    applied_result1= apply_ops(baseline=mini, aog=None, ops=ops1)
-    ops2 = [Delay(flight_id="OC106", new_std=700)]
-    applied_result2 = apply_ops(baseline=mini, aog=None, ops=ops2)
-    modified_flight = next(f for f in applied_result2.planned.schedule.flights if f.flight_id == "OC106")
+    ops = [Delay(flight_id="OC106", new_std=720), Delay(flight_id="OC106", new_std=700)]
+    applied_result= apply_ops(baseline=mini, aog=None, ops=ops)
+    modified_flight = next(f for f in applied_result.planned.schedule.flights if f.flight_id == "OC106")
     assert modified_flight.std == 700
     assert modified_flight.sta == 770
 
@@ -43,6 +41,8 @@ def test_delay_cap_is_accepted(mini):
     ops = [Delay(flight_id="OC106", new_std=900)]
     applied_result = apply_ops(baseline=mini, aog=None, ops=ops)
     assert applied_result.rejected == []
+    violations = validate(baseline=mini, aog=None, planned=applied_result.planned)
+    assert "DELAY_CAP" in [v.code for v in violations]
 
 def test_reassign(mini):
     ops = [Reassign(flight_id="OC106", to_tail="TC-SIM01")]
@@ -55,7 +55,8 @@ def test_reassign(mini):
     [
         ("OC999", "TC-SIM01", "UNKNOWN_FLIGHT"),
         ("OC106", "TC-SIM99", "UNKNOWN_TAIL"),
-        ("OC105", "TC-SIM01", "FROZEN")
+        ("OC105", "TC-SIM01", "FROZEN"),
+        ("OC105", "TC-SIM99", "FROZEN")
     ]
 )
 def test_reassign_rejected(mini, aog, flight_id, tail_id, expected_code):
@@ -67,11 +68,15 @@ def test_reassign_rejected(mini, aog, flight_id, tail_id, expected_code):
 def test_swap_exchanges_rotation_tails(mini):
     ops = [Swap(flight_a="OC102", flight_b="OC106")]
     applied_result = apply_ops(baseline=mini, aog=None, ops=ops)
-    flights = {f.flight_id: f for f in applied_result.planned.schedule.flights}
-    assert flights["OC101"].tail_id == "TC-SIM01"
-    assert flights["OC106"].tail_id == "TC-SIM01"
-    assert flights["OC102"].tail_id == "TC-SIM02"
-    assert flights["OC105"].tail_id == "TC-SIM02"
+    applied_flights = {f.flight_id: f.tail_id for f in applied_result.planned.schedule.flights}
+    expected_flights = applied_flights.copy()
+    expected_flights.update({
+        "OC101": "TC-SIM01",
+        "OC106": "TC-SIM01",
+        "OC102": "TC-SIM02",
+        "OC105": "TC-SIM02"
+    })
+    assert applied_flights == expected_flights
 
 @pytest.mark.parametrize(
     "with_aog, flight_a, flight_b, expected_code",
@@ -92,7 +97,8 @@ def test_swap_rejected(mini, aog, with_aog, flight_a, flight_b, expected_code):
 def test_cancel_round_trip(mini):
     ops = [Cancel(flight_id="OC103")]
     applied_result = apply_ops(baseline=mini, aog=None, ops=ops)
-    assert set(applied_result.planned.cancelled) == {"OC103", "OC104"}
+    assert applied_result.planned.cancelled == ["OC103", "OC104"]
+    assert len(applied_result.planned.schedule.flights) == 4
 
 def test_cancel_single_leg(mini):
     ops = [Cancel(flight_id="OC106", round_trip=False)]
@@ -101,7 +107,9 @@ def test_cancel_single_leg(mini):
 
 def test_cancel_round_trip_frozen_partner(mini, aog):
     ops = [Cancel(flight_id="OC106")]
-    applied_result = apply_ops(baseline=mini, aog=aog.model_copy(update={"start":700}), ops=ops)
+    applied_result = apply_ops(baseline=mini, aog=aog, ops=ops)
+    assert applied_result.rejected[0].code == "FROZEN"
+    assert "round_trip=False" in applied_result.rejected[0].message
     assert applied_result.planned.cancelled == []
 
 def test_cancel_twice(mini):
@@ -119,10 +127,10 @@ def test_bad_op_does_not_block_later_ops(mini):
     assert next(f for f in applied_result.planned.schedule.flights if f.flight_id == "OC106").std == 720
 
 def test_does_not_mutate_baseline(mini):
-    schedule = mini.model_copy(deep=True)
+    copy = mini.model_copy(deep=True)
     ops = [Cancel(flight_id="OC103"), Delay(flight_id="OC106", new_std=720)]
-    apply_ops(baseline=schedule, aog=None, ops=ops)
-    assert mini == mini
+    apply_ops(baseline=copy, aog=None, ops=ops)
+    assert mini == copy
 
 def test_replay_is_deterministic(mini):
     ops1 = [Delay(flight_id="OC106", new_std=700)]
