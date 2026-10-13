@@ -72,3 +72,11 @@ def on_ground_at(schedule, tail_id, t) -> str | None:
             return ground.airport
 
     return None
+
+def hhmm(t: int) -> str:
+    hhmm = f"{t//60}:{t%60}"
+    if t > 1440:
+        hhmm = hhmm.replace("24", "00")
+        hhmm = hhmm + "+1"
+
+    return hhmm

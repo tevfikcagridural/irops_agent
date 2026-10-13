@@ -66,7 +66,7 @@ def draw_day(ax: Axes, baseline: Schedule, planned: PlannedDay, aog: AOG, title:
 
         if aog:
             if aog.tail_id == tid:
-                ax.barh(y, aog.return_time - aog.start, left=aog.start,
+                ax.barh(tail_ids.index(tid), aog.return_time - aog.start, left=aog.start,
                     color=AOG_SHADE["c"], alpha=AOG_SHADE["alpha"], zorder=0)
 
 
@@ -82,7 +82,7 @@ def draw_day(ax: Axes, baseline: Schedule, planned: PlannedDay, aog: AOG, title:
 def render(baseline: Schedule, aog: AOG, planned: PlannedDay, path: str):
 
     fig, (top, bottom) = plt.subplots(2, 1, sharex=True, figsize=(14,10), layout='constrained')
-    draw_day(top, baseline, PlannedDay(schedule=baseline, cancelled=[]), aog=None, title='Before')
+    draw_day(top, baseline, PlannedDay(schedule=baseline, cancelled=[]), aog=aog, title='Before')
     draw_day(bottom, baseline, planned, aog=aog, title='After')
     handles = [mpatches.Patch(facecolor=val["c"], edgecolor=val.get("edgecolor", None), hatch=val.get("hatch", None), label=label)
                    for label, val in COLORS.items()]
