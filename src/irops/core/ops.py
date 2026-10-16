@@ -52,6 +52,7 @@ class Rejected(BaseModel):
                   "BEFORE_STD", "DIFFERENT_ORIGIN", "SAME_TAIL"]
     message: str
 
+
 class ApplyResult(BaseModel):
     planned: PlannedDay
     rejected: list[Rejected]
