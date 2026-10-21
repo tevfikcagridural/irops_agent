@@ -79,3 +79,19 @@ def hhmm(t: int) -> str:
         hhmm = hhmm + "+1"
 
     return hhmm
+
+def parse_hhmm(s: str) -> int:
+    import re
+
+    pattern = r'(?:[01][0-9]|2[0-3]):[0-5][0-9](?:\+\d)?'
+    if not re.fullmatch(pattern, s): raise ValueError
+
+    values = re.split(r':|\+', s)
+    hours = int(values[0])
+    if len(values) == 3:
+        if hours > 0: # In case of '+' time must be past midnight
+            raise ValueError
+        hours += 24
+    minutes = int(values[1])
+
+    return hours * 60 + minutes

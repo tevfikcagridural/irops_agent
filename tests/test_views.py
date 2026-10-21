@@ -1,5 +1,5 @@
 import pytest
-from irops.core.views import block_time, rotation, GroundWindow, ground_windows, on_ground_at
+from irops.core.views import block_time, rotation, GroundWindow, ground_windows, on_ground_at, parse_hhmm, hhmm
 from irops.world.models import Airport, Flight, Tail
 
 def test_block_time_saw_to_esb(mini):
@@ -131,3 +131,31 @@ def test_ground_windows_one_flight(mini,tail_id,  expectation):
     payload.flights = [flight for flight in payload.flights if flight.flight_id != "OC106"]
 
     assert ground_windows(payload, tail_id) == expectation
+
+@pytest.mark.parametrize(
+        "time_string, expectation",
+        [
+            ("06:00", 360),
+            ("23:55", 1435),
+            ("00:40+1", 1480)
+        ]
+)
+def test_parse_hhmm(time_string, expectation):
+    assert parse_hhmm(time_string) == expectation
+
+def test_hhmm_to_parse_hhmm():
+    for t in range(0, 2880, 5):
+        assert parse_hhmm(hhmm(t)) == t
+
+
+faulty_times = [
+        "7:05",
+        "24:00",
+        "12:60",
+        "12:00+2",
+        "noon"
+    ]
+@pytest.mark.parametrize("time_string", faulty_times, ids=faulty_times)
+def test_parse_hhmm_rejects(time_string):
+    with pytest.raises(ValueError):
+        parse_hhmm(time_string)

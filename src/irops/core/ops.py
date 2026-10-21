@@ -21,7 +21,7 @@ REJECTION_CODES = {
 class Delay(BaseModel):
     op: Literal["delay"] = "delay"
     flight_id: str
-    new_std: int              # minutes; a before-validator also accepts "HH:MM" and "HH:MM+1"
+    new_std: int
 
 
 class Reassign(BaseModel):

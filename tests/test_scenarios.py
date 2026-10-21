@@ -1,5 +1,6 @@
 import pytest
 from irops.world.generate import generate_scenarios, generate_schedule, SPLIT_COUNTS, STRATA, DATA_DIR, write_json
+from irops.world.load import load_scenario
 from irops.world.models import Schedule
 from irops.core.plan import PlannedDay
 from irops.core.validator import validate
@@ -103,3 +104,12 @@ def test_committed_scenarios_match(scenarios, tmp_path):
         tmp_file = tmp_path / f"{s.scenario_id}.json"
         write_json(s, tmp_file)
         assert (DATA_DIR / f"{s.scenario_id}.json").read_bytes() == tmp_file.read_bytes()
+
+def test_load_scenario():
+    schedule, scenario = load_scenario("sched-04-aog-02")
+    assert schedule.schedule_id == "sched-04"
+    assert scenario.aog.tail_id == "TC-SIM03"
+
+def test_load_unknown_raises():
+    with pytest.raises(FileNotFoundError):
+        schedule, scenario = load_scenario("not_existing_scenario")
