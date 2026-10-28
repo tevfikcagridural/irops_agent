@@ -32,6 +32,26 @@ def test_situation_after_fix(mini, aog):
                          log=log) == "t0 10:10\nAOG TC-SIM02 at ESB, out of service 10:10-12:00\nHit: none\nTC-SIM01 airborne OC102 ESB-SAW, lands SAW 10:55\nTC-SIM02 on ground ESB, next OC106 ESB-SAW 12:00"
 
 
+def test_situation_marked_tail(mini, aog):
+    log = [Cancel(flight_id="OC106", round_trip=False)]
+    assert get_situation(baseline=mini, aog=aog,
+                         log=log) == "t0 10:10\nAOG TC-SIM02 at ESB, out of service 10:10-12:00\nHit: none\nTC-SIM01 airborne OC102 ESB-SAW, lands SAW 10:55\nTC-SIM02 on ground ESB, no more flights"
+
+
+def test_situation_position_is_real(load_scenario_and_schedule):
+    scenario, schedule = load_scenario_and_schedule("sched-04-aog-02")
+    log = [Reassign(flight_id="OC127", to_tail="TC-SIM05")]
+    assert "TC-SIM05 on ground ADB, next OC127 SAW-DIY 13:05" in get_situation(
+        baseline=schedule, aog=scenario.aog, log=log)
+
+
+def test_situation_every_tail(load_scenario_and_schedule):
+    scenario, schedule = load_scenario_and_schedule("sched-04-aog-02")
+    lines = get_situation(schedule, scenario.aog, []).split("\n")
+    assert len(lines) == 3 + len(schedule.tails)
+    assert "TC-SIM03 on ground SAW, next OC113 SAW-AYT 14:00" in lines
+
+
 def test_rotations_default(mini, aog):
     assert get_rotations(mini, aog, [
     ]) == "TC-SIM01 OC103 SAW-ESB 12:00-13:10 | OC104 ESB-SAW 13:45-14:55\nTC-SIM02 OC106 ESB-SAW 10:45-11:55"
@@ -85,11 +105,12 @@ def test_rotations_swap(load_scenario_and_schedule):
                          "TC-SIM03"]) == "TC-SIM03 OC127 SAW-DIY 13:05-15:00 R | OC128 DIY-SAW 15:35-17:30 R | OC129 SAW-GZT 19:05-20:50 R | OC130 GZT-SAW 21:25-23:10 R"
 
 
-def test_situation_every_tail(load_scenario_and_schedule):
-    scenario, schedule = load_scenario_and_schedule("sched-04-aog-02")
-    lines = get_situation(schedule, scenario.aog, []).split("\n")
-    assert len(lines) == 3 + len(schedule.tails)
-    assert "TC-SIM03 on ground SAW, next OC113 SAW-AYT 14:00" in lines
+def test_rotations_delayed_and_reassigned(mini, aog):
+    log = [Reassign(flight_id="OC106", to_tail="TC-SIM01"),
+           Delay(flight_id="OC106", new_std=720)]
+    tails = tails = ["TC-SIM01"]
+    assert get_rotations(
+        mini, aog, log, tails) == "TC-SIM01 OC103 SAW-ESB 12:00-13:10 | OC106 ESB-SAW 12:00-13:10 +75 R | OC104 ESB-SAW 13:45-14:55"
 
 
 def test_find_aircraft_aog_tail_has_flights(load_scenario_and_schedule):
@@ -132,3 +153,8 @@ def test_find_aircraft_aog_airport(mini, aog):
 def test_find_aircraft_aog_tail_after_return(mini, aog):
     assert find_aircraft(mini, aog, [Delay(flight_id="OC106", new_std=720)], "SAW", "13:00",
                          "14:00") == "At SAW (MTT 45) between 13:00 and 14:00:\nTC-SIM02 on ground from 13:10, no more flights"
+
+
+def test_find_aircraft_bad_time(mini, aog):
+    assert find_aircraft(mini, aog, [], "SAW", "noon",
+                         "12:00") == "Cannot read time 'noon' use HH:MM or HH:MM+1."

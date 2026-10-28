@@ -33,29 +33,25 @@ def get_situation(baseline, aog, log) -> str:
 
     tail_lines = []
     for tail in tails:
-        related_flight = next(f for f in rotation(
-            draft.schedule, tail) if f.sta > t0)
-
-        # No more flights
-        if not related_flight:
-            tail_lines.append(
-                f"{tail} on ground (no flights from {aog.start})")
-
-        else:
+        ground = on_ground_at(draft.schedule, tail, t0)
+        related_flight = next((f for f in rotation(
+            draft.schedule, tail) if f.sta > t0), None)
+        if related_flight:
             _flight_id = related_flight.flight_id
             _origin = related_flight.origin
             _dest = related_flight.dest
             _std = hhmm(related_flight.std)
             _sta = hhmm(related_flight.sta)
 
-            # Airborne
-            if related_flight.std <= t0 < related_flight.sta:
+            if ground:
+                tail_lines.append(
+                    f"{tail} on ground {ground}, next {_flight_id} {_origin}-{_dest} {_std}")
+            elif related_flight.std <= t0 < related_flight.sta:
                 tail_lines.append(
                     f"{tail} airborne {_flight_id} {_origin}-{_dest}, lands {_dest} {_sta}")
-            # On ground
-            else:
-                tail_lines.append(
-                    f"{tail} on ground {_origin}, next {_flight_id} {_origin}-{_dest} {_std}")
+        elif ground:
+            tail_lines.append(
+                f"{tail} on ground {ground}, no more flights")
 
     lines = [
         f"t0 {hhmm(aog.start)}",
@@ -97,14 +93,11 @@ def get_rotations(baseline, aog, log, tails=None, from_time=None) -> str:
             flight_string = f" {f.flight_id} {f.origin}-{f.dest} {hhmm(f.std)}-{hhmm(f.sta)}"
             # Delayed
             if f.std > base_by_id[f.flight_id].std:
-                flight_line.append(
-                    (f.std, flight_string + f" +{f.std - base_by_id[f.flight_id].std}"))
+                flight_string += f" +{f.std - base_by_id[f.flight_id].std}"
             # Reassigned
-            elif f.tail_id != base_by_id[f.flight_id].tail_id:
-                flight_line.append((f.std, flight_string + f" R"))
-            # Neither
-            else:
-                flight_line.append((f.std, flight_string))
+            if f.tail_id != base_by_id[f.flight_id].tail_id:
+                flight_string += " R"
+            flight_line.append((f.std, flight_string))
         # Cancelled
         for c in draft.cancelled:
             flight = base_by_id[c]
@@ -130,16 +123,15 @@ def find_aircraft(baseline, aog, log, airport, earliest, latest) -> str:
 
     draft = _draft(baseline, aog, log)
 
-    earliest_int = parse_hhmm(earliest)
+    earliest_int = _time_parse(earliest)
     if isinstance(earliest_int, str):
         return earliest_int
-    latest_int = parse_hhmm(latest)
+    latest_int = _time_parse(latest)
     if isinstance(latest_int, str):
         return latest_int
 
     tail_lines = []
-    draft.schedule.tails.sort(key=lambda x: x.tail_id)
-    for tail in draft.schedule.tails:
+    for tail in sorted(draft.schedule.tails, key=lambda x: x.tail_id):
         for window in ground_windows(draft.schedule, tail.tail_id):
             line_string = f"{tail.tail_id} on ground from {hhmm(window.start)}"
             if window.airport != airport:
