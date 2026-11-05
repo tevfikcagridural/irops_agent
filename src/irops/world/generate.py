@@ -36,15 +36,17 @@ SPLIT_COUNTS = {
     "spoke-medium": (2, 7),
     "spoke-long": (1, 7)
 }
-LATEST_RETURN = 1320 # 22:00
+LATEST_RETURN = 1320  # 22:00
+
 
 def generate_schedule(seed: int) -> Schedule:
+    """Generate a schedule using given random seed."""
     rng = random.Random(seed)
 
-    spokes  = [a.model_copy() for a in AIRPORTS if a.role == "spoke"]
+    spokes = [a.model_copy() for a in AIRPORTS if a.role == "spoke"]
     block = {a.code: a.block_time for a in AIRPORTS if a.code != "SAW"}
 
-    n_three = rng.randint(4,8)
+    n_three = rng.randint(4, 8)
     three_set = set(rng.sample(TAIL_IDS, n_three))
 
     legs = []
@@ -53,7 +55,8 @@ def generate_schedule(seed: int) -> Schedule:
         trip_spokes = [rng.choice(spokes) for i in range(n_trips)]
         hub_turns = [rng.randrange(45, 125, 5) for i in range(n_trips - 1)]
 
-        length = sum([2 * spoke.block_time + 35 for spoke in trip_spokes]) + sum(hub_turns)
+        length = sum(
+            [2 * spoke.block_time + 35 for spoke in trip_spokes]) + sum(hub_turns)
         t = rng.randrange(360, 1440 - length + 1, 5)
 
         for i, s in enumerate(trip_spokes):
@@ -65,10 +68,10 @@ def generate_schedule(seed: int) -> Schedule:
             sta = t + block[s.code]
             legs.append(
                 {
-                    "tail_id":tail_id,
-                    "origin":origin,
-                    "dest":dest,
-                    "std":std,
+                    "tail_id": tail_id,
+                    "origin": origin,
+                    "dest": dest,
+                    "std": std,
                     "sta": sta,
                     "trip_key": (tail_id, i)
                 }
@@ -83,10 +86,10 @@ def generate_schedule(seed: int) -> Schedule:
             sta = t + block[s.code]
             legs.append(
                 {
-                    "tail_id":tail_id,
-                    "origin":origin,
-                    "dest":dest,
-                    "std":std,
+                    "tail_id": tail_id,
+                    "origin": origin,
+                    "dest": dest,
+                    "std": std,
                     "sta": sta,
                     "trip_key": (tail_id, i)
                 }
@@ -131,10 +134,14 @@ def generate_schedule(seed: int) -> Schedule:
         flights=flights
     )
 
+
 def write_json(model: BaseModel, path: Path):
-    path.write_text(json.dumps(model.model_dump(), sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(model.model_dump(),
+                    sort_keys=True, indent=2) + "\n", encoding="utf-8")
+
 
 def make_aog(schedule, stratum, rng, used):
+    """Cenerate and AOG event for the given schedule and stratum."""
     candidates = []
     location, lo, hi = STRATA[stratum]
 
@@ -162,9 +169,12 @@ def make_aog(schedule, stratum, rng, used):
             used.add(f.flight_id)
             return AOG(tail_id=f.tail_id, airport=f.dest, start=f.sta, return_time=f.sta + d)
 
-    raise RuntimeError(f"No valid candidates found for {schedule.schedule_id} {stratum}")
+    raise RuntimeError(
+        f"No valid candidates found for {schedule.schedule_id} {stratum}")
+
 
 def generate_scenarios(schedules: list[Schedule]) -> list[Scenario]:
+    """Generate scenarios for the given schedules."""
     slots = []
     for k, v in SPLIT_COUNTS.items():
         slots.extend([(k, "dev") for _ in range(v[0])])
@@ -198,7 +208,7 @@ def generate_scenarios(schedules: list[Schedule]) -> list[Scenario]:
 
 def main():
     schedules = []
-    for seed in range(1,6):
+    for seed in range(1, 6):
         schedule = generate_schedule(seed)
         write_json(schedule, DATA_DIR / f"{schedule.schedule_id}.json")
         schedules.append(schedule)
@@ -207,4 +217,6 @@ def main():
     for sc in scenarios:
         write_json(sc, DATA_DIR / f"{sc.scenario_id}.json")
 
-if __name__ == "__main__": main()
+
+if __name__ == "__main__":
+    main()

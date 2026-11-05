@@ -4,6 +4,11 @@ import re
 
 
 def block_time(schedule, flight) -> int:
+    """Return the block time for the given flight using
+    the schedule's airport data. Raise ValueError if no hub
+    is defined, the origin and destination are the same,
+    neither endpoint is hub, or no block time is available
+    """
 
     airports = schedule.airports
     hub_code = next((ad.code for ad in airports if ad.role == "hub"), None)
@@ -37,6 +42,9 @@ class GroundWindow(BaseModel):
 
 
 def rotation(schedule, tail_id) -> list[Flight]:
+    """Return the given tail's flights, sorted by scheduled departure time.
+    Raise ValueError if the tail is not in the fleet."""
+
     flights = [flight for flight in schedule.flights if flight.tail_id == tail_id]
     fleet = [tail.tail_id for tail in schedule.tails]
     if tail_id not in fleet:
@@ -47,6 +55,8 @@ def rotation(schedule, tail_id) -> list[Flight]:
 
 
 def ground_windows(schedule, tail_id) -> list[GroundWindow]:
+    """Return the consecutive ground windows for the given tail"""
+
     flights = rotation(schedule, tail_id)
     windows = []
 
@@ -69,6 +79,7 @@ def ground_windows(schedule, tail_id) -> list[GroundWindow]:
 
 
 def on_ground_at(schedule, tail_id, t) -> str | None:
+    """Return the airport where the given tail is on the ground at time t or None if it is in flight."""
 
     ground_window = ground_windows(schedule, tail_id)
 
@@ -80,6 +91,7 @@ def on_ground_at(schedule, tail_id, t) -> str | None:
 
 
 def hhmm(t: int) -> str:
+    """Format a minute offset as HH:MM, appending +1 for times on the following day."""
     hhmm = f"{(t // 60) % 24:02d}:{t % 60:02d}"
     if t >= 1440:
         hhmm = hhmm + "+1"
@@ -88,7 +100,7 @@ def hhmm(t: int) -> str:
 
 
 def parse_hhmm(s: str) -> int:
-
+    """Parse atime in HH:MM or HH:MM+1 format and return its minute offset from midnight."""
     pattern = r'(?:[01][0-9]|2[0-3]):[0-5][0-9](?:\+1)?'
     if not re.fullmatch(pattern, s):
         raise ValueError

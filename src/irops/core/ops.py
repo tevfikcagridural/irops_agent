@@ -18,6 +18,7 @@ REJECTION_CODES = {
     "SAME_TAIL":                "Cannot swap {0} and {1}: both are on {2}."
 }
 
+
 class Delay(BaseModel):
     op: Literal["delay"] = "delay"
     flight_id: str
@@ -44,6 +45,7 @@ class Cancel(BaseModel):
 
 Op = Annotated[Delay | Reassign | Swap | Cancel, Field(discriminator="op")]
 
+
 class Rejected(BaseModel):
     index: int
     op: Op
@@ -58,7 +60,9 @@ class ApplyResult(BaseModel):
     rejected: list[Rejected]
 
 
-def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyResult:
+def apply_ops(baseline: Schedule, aog: AOG | None, ops: Sequence[Op]) -> ApplyResult:
+    """Apply the operations to the baseline, accounting for the optional AOG event,
+    and return the resulting pland and rejected operations."""
     schedule = baseline.model_copy(deep=True)
     t0 = aog.start if aog else 0
     base_by_id = {f.flight_id: f for f in baseline.flights}
@@ -88,20 +92,24 @@ def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyRes
         match op:
             case Delay():
                 fid = op.flight_id
-                code, message =_check_flights(fid, base_by_id, t0, cancelled)
+                code, message = _check_flights(fid, base_by_id, t0, cancelled)
 
                 if not code:
                     if op.new_std % 5 != 0:
                         code = "OFF_GRID"
-                        message = REJECTION_CODES[code].format(fid, hhmm(op.new_std))
+                        message = REJECTION_CODES[code].format(
+                            fid, hhmm(op.new_std))
                     elif op.new_std < base_by_id[fid].std:
                         code = "BEFORE_STD"
-                        message = REJECTION_CODES[code].format(fid, hhmm(op.new_std), hhmm(base_by_id[fid].std))
+                        message = REJECTION_CODES[code].format(
+                            fid, hhmm(op.new_std), hhmm(base_by_id[fid].std))
 
                 if code:
-                    rejected.append(Rejected(index=i, op=op, code=code, message=message))
+                    rejected.append(
+                        Rejected(index=i, op=op, code=code, message=message))
                 else:
-                    flights[fid].sta = op.new_std + base_by_id[fid].sta - base_by_id[fid].std
+                    flights[fid].sta = op.new_std + \
+                        base_by_id[fid].sta - base_by_id[fid].std
                     flights[fid].std = op.new_std
 
             case Reassign():
@@ -112,30 +120,41 @@ def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyRes
                     code = "UNKNOWN_TAIL"
                     message = REJECTION_CODES[code].format(op.to_tail)
                 if code:
-                    rejected.append(Rejected(index=i, op=op, code=code, message=message))
+                    rejected.append(
+                        Rejected(index=i, op=op, code=code, message=message))
                 else:
                     flights[fid].tail_id = op.to_tail
 
             case Swap():
 
-                code_a, message_a = _check_flights(op.flight_a, base_by_id, t0, cancelled)
-                code_b, message_b = _check_flights(op.flight_b, base_by_id, t0, cancelled)
+                code_a, message_a = _check_flights(
+                    op.flight_a, base_by_id, t0, cancelled)
+                code_b, message_b = _check_flights(
+                    op.flight_b, base_by_id, t0, cancelled)
 
                 if code_a:
-                    rejected.append(Rejected(index=i, op=op, code=code_a, message=message_a))
+                    rejected.append(
+                        Rejected(index=i, op=op, code=code_a, message=message_a))
                 elif code_b:
-                    rejected.append(Rejected(index=i, op=op, code=code_b, message=message_b))
+                    rejected.append(
+                        Rejected(index=i, op=op, code=code_b, message=message_b))
                 elif flights[op.flight_a].origin != flights[op.flight_b].origin:
                     code = "DIFFERENT_ORIGIN"
-                    message = REJECTION_CODES[code].format(op.flight_a, flights[op.flight_a].origin, op.flight_b, flights[op.flight_b].origin)
-                    rejected.append(Rejected(index=i, op=op, code=code, message=message))
+                    message = REJECTION_CODES[code].format(
+                        op.flight_a, flights[op.flight_a].origin, op.flight_b, flights[op.flight_b].origin)
+                    rejected.append(
+                        Rejected(index=i, op=op, code=code, message=message))
                 elif flights[op.flight_a].tail_id == flights[op.flight_b].tail_id:
                     code = "SAME_TAIL"
-                    message = REJECTION_CODES[code].format(op.flight_a, op.flight_b, flights[op.flight_a].tail_id)
-                    rejected.append(Rejected(index=i, op=op, code=code, message=message))
+                    message = REJECTION_CODES[code].format(
+                        op.flight_a, op.flight_b, flights[op.flight_a].tail_id)
+                    rejected.append(
+                        Rejected(index=i, op=op, code=code, message=message))
                 else:
-                    tail_a_flights = [f for f in flights.values() if f.tail_id == flights[op.flight_a].tail_id]
-                    tail_b_flights = [f for f in flights.values() if f.tail_id == flights[op.flight_b].tail_id]
+                    tail_a_flights = [f for f in flights.values(
+                    ) if f.tail_id == flights[op.flight_a].tail_id]
+                    tail_b_flights = [f for f in flights.values(
+                    ) if f.tail_id == flights[op.flight_b].tail_id]
 
                     tail_a = flights[op.flight_a].tail_id
                     tail_b = flights[op.flight_b].tail_id
@@ -153,14 +172,17 @@ def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyRes
 
             case Cancel():
 
-                code, message = _check_flights(op.flight_id, base_by_id, t0, cancelled)
-                checks = {"initial":(op.flight_id, code, message), "partner": (None, None, None)}
+                code, message = _check_flights(
+                    op.flight_id, base_by_id, t0, cancelled)
+                checks = {"initial": (op.flight_id, code,
+                                      message), "partner": (None, None, None)}
 
                 if op.round_trip and checks["initial"][1] != 'UNKNOWN_FLIGHT':
                     for f in base_by_id.values():
                         if f.pair_id == base_by_id[op.flight_id].pair_id \
-                             and f.flight_id != op.flight_id:
-                            code, message = _check_flights(f.flight_id, base_by_id, t0, cancelled)
+                                and f.flight_id != op.flight_id:
+                            code, message = _check_flights(
+                                f.flight_id, base_by_id, t0, cancelled)
                             checks["partner"] = (f.flight_id, code, message)
 
                 if all(c[1] is None for c in checks.values()):
@@ -173,11 +195,14 @@ def apply_ops(baseline: Schedule, aog: AOG | None, ops:Sequence[Op]) -> ApplyRes
                     for fid, code, message in checks.values():
                         if checks["initial"][1] is None and checks["partner"][1] == "FROZEN":
                             parther_flight = flights[checks["partner"][0]]
-                            message = "{0} departs {1}, before the decision time {2}, so it can not be changed. Use round_trip=False to cancel only {3}".format(parther_flight.flight_id, hhmm(parther_flight.std), hhmm(t0), op.flight_id)
-                            rejected.append(Rejected(index=i, op=op, code=checks["partner"][1], message=message))
+                            message = "{0} departs {1}, before the decision time {2}, so it can not be changed. Use round_trip=False to cancel only {3}".format(
+                                parther_flight.flight_id, hhmm(parther_flight.std), hhmm(t0), op.flight_id)
+                            rejected.append(
+                                Rejected(index=i, op=op, code=checks["partner"][1], message=message))
                             break
                         elif code:
-                            rejected.append(Rejected(index=i, op=op, code=code, message=message))
+                            rejected.append(
+                                Rejected(index=i, op=op, code=code, message=message))
                             break
 
     schedule.flights = list(flights.values())

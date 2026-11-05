@@ -6,6 +6,7 @@ from irops.core.plan import PlannedDay
 from irops.core.views import rotation
 from collections import Counter
 
+
 class Violation(BaseModel):
     code: Literal["CONTINUITY", "TURN", "AOG", "COVERAGE",
                   "FROZEN", "EARLY", "DELAY_CAP", "CONSISTENCY"]
@@ -13,10 +14,14 @@ class Violation(BaseModel):
     flight_ids: list[str]
     message: str
 
+
 RULE_ORDER = ["CONTINUITY", "TURN", "AOG", "COVERAGE",
               "FROZEN", "EARLY", "DELAY_CAP", "CONSISTENCY"]
 
+
 def _continuity(planned):
+    """A continuity violation occurs when a tail's first flight does not depart
+    from it's base, or a later flight does not depart from the previous flight's destination"""
     violations = []
     for tail in planned.schedule.tails:
         flights = rotation(planned.schedule, tail.tail_id)
@@ -26,12 +31,12 @@ def _continuity(planned):
             if i == 0 and flight.origin != base:
                 violations.append(
                     Violation(
-                    code="CONTINUITY",
-                    tail_id=tail.tail_id,
-                    flight_ids=[flights[0].flight_id],
-                    message=f"For {tail.tail_id} origin is {flights[0].origin} instead it should be {base}"
+                        code="CONTINUITY",
+                        tail_id=tail.tail_id,
+                        flight_ids=[flights[0].flight_id],
+                        message=f"For {tail.tail_id} origin is {flights[0].origin} instead it should be {base}"
                     )
-            )
+                )
             elif i >= 1:
                 prev = flights[i-1]
                 if curr.origin != prev.dest:
@@ -47,7 +52,10 @@ def _continuity(planned):
                 continue
     return violations
 
+
 def _turn(planned):
+    """A turn-time violation occurs when the interval between consecutive flights is less than
+    the minimum turn time (MTT) at the previous flight's destination."""
     violations = []
     for tail in planned.schedule.tails:
         flights = rotation(planned.schedule, tail.tail_id)
@@ -56,7 +64,8 @@ def _turn(planned):
                 continue
             curr = flight
             prev = flights[i-1]
-            mtt = [ad.mtt for ad in planned.schedule.airports if ad.code == prev.dest][0]
+            mtt = [
+                ad.mtt for ad in planned.schedule.airports if ad.code == prev.dest][0]
             if curr.std - prev.sta < mtt:
                 violations.append(
                     Violation(
@@ -68,14 +77,18 @@ def _turn(planned):
                 )
     return violations
 
+
 def _aog(aog, planned):
+    """An AOG violation occurs when a flight departs during
+    the aog interval [start, return_time).
+    """
     violations = []
     if aog:
         flights = rotation(planned.schedule, aog.tail_id)
         for flight in flights:
             if aog.start <= flight.std < aog.return_time:
                 violations.append(
-                        Violation(
+                    Violation(
                         code="AOG",
                         tail_id=aog.tail_id,
                         flight_ids=[flight.flight_id],
@@ -85,10 +98,15 @@ def _aog(aog, planned):
 
     return violations
 
+
 def _coverage(baseline, planned):
+    """A coverage violation occurs when a planned flight_id is absent from
+    the baseline, appears more than once in the plan, or a baseline flight is
+    neither scheduled nor cancelled."""
     violations = []
     baseline_ids = Counter([bf.flight_id for bf in baseline.flights])
-    planned_ids = Counter([pf.flight_id for pf in planned.schedule.flights] + planned.cancelled)
+    planned_ids = Counter(
+        [pf.flight_id for pf in planned.schedule.flights] + planned.cancelled)
     for id in sorted(set(baseline_ids) | set(planned_ids)):
         n = planned_ids[id]
         if id not in baseline_ids:
@@ -121,13 +139,17 @@ def _coverage(baseline, planned):
 
     return violations
 
+
 def _frozen(baseline, planned, aog):
+    """When an AOG event is provided, a frozen-flight violation occurs if the plan
+    omits or changes a flight with whose baseline departure time is before the AOG start time."""
     violations = []
     if aog:
         t0 = aog.start
         past_flights = [f for f in baseline.flights if f.std < t0]
         for past_flight in past_flights:
-            planned_flight = [f for f in planned.schedule.flights if f.flight_id == past_flight.flight_id]
+            planned_flight = [
+                f for f in planned.schedule.flights if f.flight_id == past_flight.flight_id]
             if not planned_flight:
                 violations.append(
                     Violation(
@@ -154,7 +176,9 @@ def _frozen(baseline, planned, aog):
 
     return violations
 
+
 def _early(baseline, planned):
+    """An early-departure violation occurs when the plan schedules a flight to depart before its baseline departure time."""
     violations = []
 
     base_by_id = {f.flight_id: f for f in baseline.flights}
@@ -175,7 +199,10 @@ def _early(baseline, planned):
 
     return violations
 
+
 def _delay_cap(baseline, planned):
+    """A delay-cap violation occurs when a flight's planned departure is
+    more than 180 minutes later than its baseline departure time."""
     violations = []
     base_by_id = {f.flight_id: f for f in baseline.flights}
     planned_flights = planned.schedule.flights
@@ -194,7 +221,11 @@ def _delay_cap(baseline, planned):
 
     return violations
 
+
 def _consistency(planned):
+    """A consistency violation occurs when a flight's scheduled durations does not match
+    the airport's block time or block-time validation raises a ValueError.
+    """
     violations = []
     for flight in planned.schedule.flights:
         try:
@@ -219,7 +250,9 @@ def _consistency(planned):
 
     return violations
 
+
 def validate(baseline: Schedule, aog: AOG | None, planned: PlannedDay) -> list[Violation]:
+    """Run all the validation rules and return the detected violations in RULE_ORDER"""
 
     violations = []
     violations.extend(_continuity(planned))
@@ -233,7 +266,8 @@ def validate(baseline: Schedule, aog: AOG | None, planned: PlannedDay) -> list[V
 
     if violations:
         violations.sort(
-            key=lambda v: (RULE_ORDER.index(v.code), v.tail_id or "", v.flight_ids)
+            key=lambda v: (RULE_ORDER.index(v.code),
+                           v.tail_id or "", v.flight_ids)
         )
 
     return violations
